@@ -1,8 +1,8 @@
 {
   "stage": "normalization",
-  "generated_at": "2026-10-06T15:06:12.754736+00:00",
+  "generated_at": "2026-10-05T20:20:59.441153+00:00",
   "meta": {
-    "quality_note": "Качественные метрики нормализации пока заглушки. Их можно реализовать через BaseQualityMetric.",
+    "quality_note": "lemmatization/unit/date/abbreviation считаются по gold-файлам gold_dir/<stem>.gold.json; без них равны null. numbers_saved считается без эталона.",
     "expected_quality_metrics": [
       "lemmatization_accuracy",
       "unit_correctness",
@@ -11,40 +11,36 @@
       "numbers_saved"
     ],
     "libraries": [
-      "pymorphy2",
-      "Mystem",
-      "spaCy",
+      "pymorphy3",
+      "snowballstemmer",
       "Pint",
-      "quantities",
       "dateutil",
       "pandas",
       "sympy",
-      "latex2sympy",
-      "rdkit"
-    ],
-    "note": "Химические формулы (rdkit) и AST-нормализация (latex2sympy) подключаются как отдельные трансформы, когда в корпусе появится химия."
+      "latex2sympy"
+    ]
   },
   "counters": {
-    "chars_before": 239725,
-    "formulas_canonicalized": 29,
-    "display_math_protected": 9,
-    "formulas_skipped_chemical": 28,
-    "inline_math_protected": 213,
-    "standalone_units_normalized": 542,
-    "units_normalized": 393,
-    "markdown_tables_normalized": 12,
-    "table_typed_columns": 49,
-    "decimal_dots_to_commas": 74,
-    "abbreviations_normalized": 2,
-    "tokens_lemmatized": 15607,
-    "tokens_case_preserved": 1187,
-    "tables_exported": 12,
-    "chars_after": 234778,
-    "files_processed": 2
+    "failed_files": 1,
+    "chars_before": 26640,
+    "formulas_canonicalized": 4,
+    "formulas_skipped_chemical": 4,
+    "inline_math_protected": 18,
+    "markdown_tables_normalized": 1,
+    "standalone_units_normalized": 10,
+    "units_normalized": 8,
+    "tokens_lemmatized": 1822,
+    "tokens_case_preserved": 119,
+    "tables_exported": 1,
+    "numbers_base": 63,
+    "numbers_kept": 63,
+    "chars_after": 26102,
+    "files_processed": 1
   },
   "gauges": {
     "config": {
       "encoding": "utf-8",
+      "gold_dir": "gold/normalization",
       "normalize_units": true,
       "normalize_dates": true,
       "normalize_numbers": true,
@@ -136,34 +132,17 @@
       "extra_pint_definitions": [],
       "output_suffix": ""
     },
-    "input_files": 2
+    "input_files": 2,
+    "gold_files": 1
   },
   "quality": {
-    "lemmatization_accuracy": null,
+    "lemmatization_accuracy": 0.9727,
     "unit_correctness": null,
     "date_iso_accuracy": null,
     "abbreviation_accuracy": null,
-    "numbers_saved": null
+    "numbers_saved": 1.0
   },
   "per_file": [
-    {
-      "file": "ganoshenko.md",
-      "chars_before": 213085,
-      "formulas_canonicalized": 25,
-      "display_math_protected": 9,
-      "formulas_skipped_chemical": 24,
-      "inline_math_protected": 195,
-      "standalone_units_normalized": 523,
-      "units_normalized": 377,
-      "markdown_tables_normalized": 11,
-      "table_typed_columns": 49,
-      "decimal_dots_to_commas": 74,
-      "abbreviations_normalized": 2,
-      "tokens_lemmatized": 13785,
-      "tokens_case_preserved": 1068,
-      "tables_exported": 11,
-      "chars_after": 208649
-    },
     {
       "file": "vanadiy.md",
       "chars_before": 26640,
@@ -171,12 +150,14 @@
       "formulas_skipped_chemical": 4,
       "inline_math_protected": 18,
       "markdown_tables_normalized": 1,
-      "standalone_units_normalized": 19,
-      "units_normalized": 16,
+      "standalone_units_normalized": 10,
+      "units_normalized": 8,
       "tokens_lemmatized": 1822,
       "tokens_case_preserved": 119,
       "tables_exported": 1,
-      "chars_after": 26129
+      "numbers_base": 63,
+      "numbers_kept": 63,
+      "chars_after": 26102
     }
   ]
 }

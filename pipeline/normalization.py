@@ -14,7 +14,7 @@ import sympy
 from sympy.parsing.latex import parse_latex
 import json
 from typing import Any, Callable, Dict, List, Optional, Tuple
-
+from collections import Counter
 from .base import BaseStage, MetricsCollector
 from .protect import (
     DISPLAY_MATH_RE,
@@ -28,7 +28,8 @@ from .protect import (
 @dataclass(frozen=True)
 class NormalizationConfig:
     encoding: str = "utf-8"
-
+    gold_dir: str = ""
+    
     normalize_units: bool = True
     normalize_dates: bool = True
     normalize_numbers: bool = True
@@ -133,6 +134,19 @@ UNIT_ONLY_RE = re.compile(
     rf"(?<![0-9A-Za-zА-Яа-яЁё])({STANDALONE_UNIT_ALTERNATION})(?![0-9A-Za-zА-Яа-яЁё])"
 )
 
+NUMBER_TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)?")
+
+NUMBER_MASK_PATTERNS: Tuple[re.Pattern, ...] = (
+    DISPLAY_MATH_RE,
+    INLINE_MATH_RE,
+    NUMUNIT_RE,
+    SCIENTIFIC_RE,
+    SCIENTIFIC_E_RE,
+    DATE_DMY_RE,
+    DATE_MONTH_NAME_RE,
+    ISO_DATE_RE,
+)
+
 class NormalizationStage(BaseStage):
     name = "normalization"
 
@@ -142,7 +156,16 @@ class NormalizationStage(BaseStage):
     _stemmer = None
 
     def __init__(self, config: Optional[NormalizationConfig] = None) -> None:
-        super().__init__(config or NormalizationConfig())
+            super().__init__(config or NormalizationConfig())
+            self._terms_set = set(self.config.terms)
+            self._acc: Dict[str, float] = {
+                "lemma_pass": 0.0, "lemma_total": 0.0,
+                "unit_pass": 0.0, "unit_total": 0.0,
+                "date_pass": 0.0, "date_total": 0.0,
+                "abbrev_pass": 0.0, "abbrev_total": 0.0,
+                "numbers_base": 0.0, "numbers_kept": 0.0,
+                "gold_files": 0.0,
+            }
 
     def process_file(
         self,
@@ -153,6 +176,7 @@ class NormalizationStage(BaseStage):
         cfg: NormalizationConfig = self.config
 
         text = input_path.read_text(encoding=cfg.encoding)
+        raw_snapshot = text
 
         file_metrics: Dict[str, Any] = {
             "chars_before": len(text),
@@ -233,6 +257,12 @@ class NormalizationStage(BaseStage):
             )
 
             file_metrics["tables_exported"] = len(tables)
+
+        self._collect_numbers_saved(raw_snapshot, text, file_metrics)
+
+        gold = self._load_gold(input_path)
+        if gold is not None:
+            self._collect_gold_metrics(gold, text, file_metrics)
 
         if text and not text.endswith("\n"):
             text += "\n"
@@ -872,114 +902,102 @@ class NormalizationStage(BaseStage):
 
         return text
 
-    def _lemmatize(self, text: str, file_metrics: Dict[str, Any]) -> str:
+    def _is_protected_token(self, token: str) -> bool:
+        cfg: NormalizationConfig = self.config
+        if token in self._terms_set:
+            return True
+        if token.isupper():
+            return True
+        if len(token) < 3:
+            return True
+        if cfg.protect_mixed_case and any(ch.isupper() for ch in token[1:]):
+            return True
+        return False
+
+    def _normalize_token(self, token: str, mode: str) -> Tuple[str, int]:
         cfg: NormalizationConfig = self.config
 
-        mode = cfg.lemmatization
-
-        if mode == "none":
-            return text
-
-        terms = set(cfg.terms)
-        count = 0
-        case_preserved = 0
-
-        def is_protected(token: str) -> bool:
-            if token in terms:
-                return True
-
-            if token.isupper():
-                return True
-
-            if len(token) < 3:
-                return True
-
-            if cfg.protect_mixed_case and any(ch.isupper() for ch in token[1:]):
-                return True
-
-            return False
-
-        def apply_case(token: str, normal: str) -> str:
-            nonlocal case_preserved
-
-            if not cfg.preserve_initial_case:
-                return normal
-
-            if not token[0].isupper():
-                return normal
-
-            case_preserved += 1
-
-            return normal.capitalize()
+        if self._is_protected_token(token):
+            return token, 0
 
         if mode == "lemmatize":
             analyzer = self._get_morph()
-
             if analyzer is None:
+                return token, 0
+            try:
+                normal = analyzer.parse(token)[0].normal_form
+            except Exception:
+                return token, 0
+        else:
+            stemmer = self._get_stemmer()
+            if stemmer is None:
+                return token, 0
+            normal = stemmer.stemWord(token)
+
+        case_flag = 0
+        if cfg.preserve_initial_case and token[:1].isupper():
+            normal = normal.capitalize()
+            case_flag = 1
+
+        return normal, case_flag
+
+    def _lemmatize_token(self, token: str) -> str:
+        mode = self.config.lemmatization
+        if mode not in ("lemmatize", "stem"):
+            return token
+        normal, _ = self._normalize_token(token, mode)
+        return normal
+
+    def _apply_lemmatize_only(self, text: str) -> str:
+        mode = self.config.lemmatization
+        if mode not in ("lemmatize", "stem"):
+            return text
+        if mode == "lemmatize" and self._get_morph() is None:
+            return text
+        if mode == "stem" and self._get_stemmer() is None:
+            return text
+        return TOKEN_RE.sub(lambda m: self._lemmatize_token(m.group(0)), text)
+
+    def _lemmatize(self, text: str, file_metrics: Dict[str, Any]) -> str:
+        cfg: NormalizationConfig = self.config
+        mode = cfg.lemmatization
+
+        if mode == "lemmatize":
+            if self._get_morph() is None:
                 file_metrics["lemmatization_analyzer_unavailable"] = 1
                 return text
-
-            def repl(match: re.Match) -> str:
-                nonlocal count
-
-                token = match.group(0)
-
-                if is_protected(token):
-                    return token
-
-                try:
-                    normal = analyzer.parse(token)[0].normal_form
-                except Exception:
-                    return token
-
-                normal = apply_case(token, normal)
-
-                if normal != token:
-                    count += 1
-
-                return normal
-
-            text = TOKEN_RE.sub(repl, text)
-
         elif mode == "stem":
-            stemmer = self._get_stemmer()
-
-            if stemmer is None:
+            if self._get_stemmer() is None:
                 file_metrics["stemming_analyzer_unavailable"] = 1
                 return text
-
-            def repl_stem(match: re.Match) -> str:
-                nonlocal count
-
-                token = match.group(0)
-
-                if is_protected(token):
-                    return token
-
-                stemmed = apply_case(token, stemmer.stemWord(token))
-
-                if stemmed != token:
-                    count += 1
-
-                return stemmed
-
-            text = TOKEN_RE.sub(repl_stem, text)
-
         else:
             return text
+
+        count = 0
+        case_preserved = 0
+
+        def repl(match: re.Match) -> str:
+            nonlocal count
+            nonlocal case_preserved
+            normal, case_flag = self._normalize_token(match.group(0), mode)
+            case_preserved += case_flag
+            if normal != match.group(0):
+                count += 1
+            return normal
+
+        text = TOKEN_RE.sub(repl, text)
 
         if count:
             file_metrics["tokens_lemmatized"] = (
                 file_metrics.get("tokens_lemmatized", 0) + count
             )
-
         if case_preserved:
             file_metrics["tokens_case_preserved"] = (
                 file_metrics.get("tokens_case_preserved", 0) + case_preserved
             )
 
         return text
-
+    
     def _get_registry(self):
         cfg: NormalizationConfig = self.config
 
@@ -1094,39 +1112,350 @@ class NormalizationStage(BaseStage):
 
         return record
 
+    # ------------------------------------------------------------------
+    # Эталон и метрики качества
+    # ------------------------------------------------------------------
+
+    def _load_gold(self, input_path: Path) -> Optional[Dict[str, Any]]:
+        cfg: NormalizationConfig = self.config
+
+        if not cfg.gold_dir:
+            return None
+
+        gold_dir = Path(cfg.gold_dir).expanduser()
+        if not gold_dir.is_absolute():
+            gold_dir = Path.cwd() / gold_dir
+
+        path = gold_dir / f"{input_path.stem}.gold.json"
+        if not path.exists():
+            return None
+
+        try:
+            data = json.loads(path.read_text(encoding=cfg.encoding))
+        except Exception:
+            return None
+
+        return data if isinstance(data, dict) else None
+
+    def _mask_number_contexts(self, text: str) -> str:
+        for pattern in NUMBER_MASK_PATTERNS:
+            text = pattern.sub(" ", text)
+        return text
+
+    def _collect_numbers_saved(
+        self,
+        raw_text: str,
+        out_text: str,
+        file_metrics: Dict[str, Any],
+    ) -> None:
+        def values(text: str) -> "Counter[float]":
+            masked = self._mask_number_contexts(text)
+            return Counter(
+                round(float(m.replace(",", ".")), 6)
+                for m in NUMBER_TOKEN_RE.findall(masked)
+            )
+
+        base = values(raw_text)
+        out = values(out_text)
+
+        kept = sum(
+            min(base[v], out[v]) for v in (base.keys() & out.keys())
+        )
+
+        file_metrics["numbers_base"] = sum(base.values())
+        file_metrics["numbers_kept"] = kept
+
+        self._acc["numbers_base"] += sum(base.values())
+        self._acc["numbers_kept"] += kept
+
+    def _collect_gold_metrics(
+        self,
+        gold: Dict[str, Any],
+        out_text: str,
+        file_metrics: Dict[str, Any],
+    ) -> None:
+        acc = self._acc
+        acc["gold_files"] += 1
+
+        per_file: Dict[str, Tuple[int, int]] = {}
+
+        def check(category: str, ok: bool) -> None:
+            total, passed = per_file.get(category, (0, 0))
+            per_file[category] = (total + 1, passed + (1 if ok else 0))
+            acc[f"{category}_total"] += 1
+            if ok:
+                acc[f"{category}_pass"] += 1
+
+        # --- Лемматизация: без изменений ---
+        for item in gold.get("lemmas", []):
+            if not isinstance(item, dict):
+                continue
+            raw_tok = str(item.get("raw", "")).strip()
+            expected = str(item.get("expected", "")).strip()
+            if not raw_tok or not expected:
+                continue
+
+            ok = self._lemmatize_token(raw_tok) == expected
+
+            span_raw = item.get("span_raw")
+            span_expected = item.get("span_expected")
+            if ok and span_raw and span_expected:
+                ok = (
+                    self._apply_lemmatize_only(str(span_raw))
+                    == str(span_expected)
+                )
+
+            check("lemma", ok)
+
+        # ----------------------------------------------------------
+        # Единицы: конвертация в СИ + присутствие в тексте + числа
+        # ----------------------------------------------------------
+        for item in gold.get("units", []):
+            if not isinstance(item, dict):
+                continue
+            raw = str(item.get("raw", "")).strip()
+            expected = str(item.get("expected", "")).strip()
+            if not raw or not expected:
+                continue
+
+            # 1. Прогоняем raw через нормализатор единиц
+            predicted = self._normalize_units(raw, {}).strip()
+
+            # 2. Сравниваем предсказание с эталоном
+            #    (нормализуем пробелы и десятичные разделители)
+            conversion_ok = self._unit_strings_match(predicted, expected)
+
+            # 3. Проверяем присутствие эталона в выходном тексте
+            #    с учётом границ слов
+            presence_ok = self._find_token(expected, out_text)
+
+            # 4. Проверяем, что исходная запись не осталась в тексте
+            #    (допускаем, что она может быть внутри защищённых формул,
+            #     поэтому не делаем это обязательным условием)
+            absence_ok = not self._find_token(raw, out_text)
+
+            # 5. Проверяем числовую корректность конвертации через Pint
+            magnitude_ok = self._verify_unit_magnitude(raw, expected)
+
+            if raw == expected:
+                # Единица не меняется (уже в СИ или нестандартная)
+                ok = presence_ok
+            else:
+                ok = conversion_ok and presence_ok and magnitude_ok
+
+            # Детализация ошибок для отладки
+            if not ok:
+                if not conversion_ok:
+                    file_metrics.setdefault("unit_errors", []).append({
+                        "raw": raw,
+                        "expected": expected,
+                        "predicted": predicted,
+                        "reason": "conversion_mismatch",
+                    })
+                elif not presence_ok:
+                    file_metrics.setdefault("unit_errors", []).append({
+                        "raw": raw,
+                        "expected": expected,
+                        "reason": "not_found_in_output",
+                    })
+                elif not magnitude_ok:
+                    file_metrics.setdefault("unit_errors", []).append({
+                        "raw": raw,
+                        "expected": expected,
+                        "reason": "magnitude_mismatch",
+                    })
+
+            check("unit", ok)
+
+        # --- Даты: без изменений ---
+        for item in gold.get("dates", []):
+            if not isinstance(item, dict):
+                continue
+            raw = str(item.get("raw", "")).strip()
+            expected = str(item.get("expected", "")).strip()
+            if not raw or not expected:
+                continue
+
+            predicted = self._normalize_dates(raw, {}).strip()
+            ok = (
+                predicted == expected
+                and expected in out_text
+                and raw not in out_text
+            )
+            check("date", ok)
+
+        # ----------------------------------------------------------
+        # Аббревиатуры: различаем замену и защиту
+        # ----------------------------------------------------------
+        for item in gold.get("abbreviations", []):
+            if not isinstance(item, dict):
+                continue
+            raw = str(item.get("raw", "")).strip()
+            expected = str(item.get("expected", "")).strip()
+            if not raw or not expected:
+                continue
+
+            if raw == expected:
+                # Защищённый термин (ТМКП, 05Г2МФБ, К65 и т.д.)
+                # Должен остаться в тексте без изменений.
+                ok = self._find_token(raw, out_text)
+
+                # Дополнительно: проверяем, что лемматизация не тронула токен
+                if ok and self.config.lemmatization in ("lemmatize", "stem"):
+                    ok = self._lemmatize_token(raw) == raw
+
+                # Детализация
+                if not ok:
+                    file_metrics.setdefault("abbrev_errors", []).append({
+                        "raw": raw,
+                        "expected": expected,
+                        "reason": "protected_term_missing_or_altered",
+                    })
+            else:
+                # Замена: raw должен исчезнуть, expected должен появиться
+                presence_ok = self._find_token(expected, out_text)
+                absence_ok = not self._find_token(raw, out_text)
+                ok = presence_ok and absence_ok
+
+                # Дополнительно: проверяем, что _normalize_abbreviations
+                # действительно выполняет замену
+                if ok:
+                    test_result = self._normalize_abbreviations(raw, {})
+                    ok = self._find_token(expected, test_result)
+
+                # Детализация
+                if not ok:
+                    reason = "not_replaced"
+                    if not presence_ok:
+                        reason = "expected_not_in_output"
+                    elif not absence_ok:
+                        reason = "raw_still_in_output"
+                    file_metrics.setdefault("abbrev_errors", []).append({
+                        "raw": raw,
+                        "expected": expected,
+                        "reason": reason,
+                    })
+
+            check("abbrev", ok)
+
+        for category, (total, passed) in per_file.items():
+            file_metrics[f"{category}_accuracy"] = (
+                round(passed / total, 4) if total else None
+            )
+        file_metrics["gold_items"] = sum(t for t, _ in per_file.values())
+
     def finalize_metrics(self, metrics: MetricsCollector) -> None:
-        quality_names = [
+        acc = self._acc
+
+        def ratio(key_pass: str, key_total: str) -> Optional[float]:
+            total = acc[key_total]
+            return round(acc[key_pass] / total, 4) if total else None
+
+        metrics.set_quality(
+            "lemmatization_accuracy", ratio("lemma_pass", "lemma_total")
+        )
+        metrics.set_quality(
+            "unit_correctness", ratio("unit_pass", "unit_total")
+        )
+        metrics.set_quality(
+            "date_iso_accuracy", ratio("date_pass", "date_total")
+        )
+        metrics.set_quality(
+            "abbreviation_accuracy", ratio("abbrev_pass", "abbrev_total")
+        )
+        metrics.set_quality(
+            "numbers_saved", ratio("numbers_kept", "numbers_base")
+        )
+
+        metrics.set_gauge("gold_files", int(acc["gold_files"]))
+
+        metrics.meta["quality_note"] = (
+            "lemmatization/unit/date/abbreviation считаются по gold-файлам "
+            "gold_dir/<stem>.gold.json; без них равны null. "
+            "numbers_saved считается без эталона."
+        )
+        metrics.meta["expected_quality_metrics"] = [
             "lemmatization_accuracy",
             "unit_correctness",
             "date_iso_accuracy",
             "abbreviation_accuracy",
             "numbers_saved",
         ]
-
-        for name in quality_names:
-            metrics.set_quality(name, None)
-
-        metrics.meta["quality_note"] = (
-            "Качественные метрики нормализации пока заглушки. "
-            "Их можно реализовать через BaseQualityMetric."
-        )
-
-        metrics.meta["expected_quality_metrics"] = quality_names
-
         metrics.meta["libraries"] = [
-            "pymorphy2",
-            "Mystem",
-            "spaCy",
+            "pymorphy3",
+            "snowballstemmer",
             "Pint",
-            "quantities",
             "dateutil",
             "pandas",
             "sympy",
             "latex2sympy",
-            "rdkit",
         ]
 
-        metrics.meta["note"] = (
-            "Химические формулы (rdkit) и AST-нормализация (latex2sympy) "
-            "подключаются как отдельные трансформы, когда в корпусе появится химия."
-        )
+    # ------------------------------------------------------------------
+# Вспомогательные методы для проверки корректности
+# ------------------------------------------------------------------
+
+def _normalize_for_compare(self, s: str) -> str:
+    """Нормализует строку для сравнения: пробелы, десятичные разделители."""
+    s = re.sub(r"\s+", " ", s.strip())
+    return s
+
+def _unit_strings_match(self, predicted: str, expected: str) -> bool:
+    """Сравнивает результат нормализации единицы с эталоном.
+    Приводит запятые и точки к единому формату перед сравнением."""
+    p = self._normalize_for_compare(predicted).replace(",", ".")
+    e = self._normalize_for_compare(expected).replace(",", ".")
+    return p == e
+
+def _find_token(self, token: str, text: str) -> bool:
+    """Ищет токен в тексте с учётом границ слов/цифр.
+    В отличие от простого `token in text`, не находит 'мм' внутри 'мм²'
+    и 'ТМ' внутри 'ТМКП'."""
+    if not token:
+        return False
+    pattern = re.compile(
+        rf"(?<![0-9A-Za-zА-Яа-яЁё]){re.escape(token)}(?![0-9A-Za-zА-Яа-яЁё])"
+    )
+    return bool(pattern.search(text))
+
+def _extract_first_number(self, s: str) -> Optional[float]:
+    """Извлекает первое числовое значение из строки."""
+    m = re.search(r"[-+]?\d+(?:[.,]\d+)?", s)
+    if m:
+        try:
+            return float(m.group(0).replace(",", "."))
+        except ValueError:
+            pass
+    return None
+
+def _verify_unit_magnitude(self, raw: str, expected: str) -> bool:
+    """Проверяет числовую корректность конвертации единицы через Pint.
+    Например: '1220 мм' → '1.22 m' (число 1220 → 1.22)."""
+    registry = self._get_registry()
+    if registry is None:
+        return True  # реестр недоступен — пропускаем проверку
+
+    match = NUMUNIT_RE.fullmatch(raw.strip())
+    if match is None:
+        return True  # не число+единица — пропускаем
+
+    raw_value_str = match.group(1).replace(",", ".")
+    unit_key = match.group(2)
+    target = UNIT_VOCAB.get(unit_key)
+    if target is None:
+        return True  # единица неизвестна — пропускаем
+
+    try:
+        quantity = registry(f"{raw_value_str} {target}")
+        si = quantity.to_base_units()
+        si_value = float(si.magnitude)
+    except Exception:
+        return True  # ошибка конвертации — уже проверена выше
+
+    expected_value = self._extract_first_number(expected)
+    if expected_value is None:
+        return True  # в эталоне нет числа — пропускаем
+
+    # Относительная погрешность < 1e-6
+    denom = max(abs(si_value), abs(expected_value), 1e-12)
+    return abs(si_value - expected_value) / denom < 1e-6

@@ -87,6 +87,13 @@ def main():
                 remove_markdown_markup=True,
                 convert_html_tables_to_markdown=True,
                 protect_markdown_tables=True,
+                gold_dir="gold",
+                enable_bertscore=True,
+                # bertscore_model_repo="DeepPavlov/rubert-base-cased",
+                # bertscore_num_layers=8,
+                bertscore_lang="ru",
+                bertscore_device="cpu",
+                # bertscore_use_fast_tokenizer=True,
             )
         ),
         NormalizationStage(
@@ -98,41 +105,42 @@ def main():
                 normalize_tables=True,
                 lemmatization="lemmatize",
                 abbreviations=abbreviations,
-                terms=terms
-            )
-        ),
-        ChunkingStage(
-            ChunkingConfig(
-                chunk_size_tokens=800,
-                chunk_overlap_percent=0.15,
-            )
-        ),
-        TokenizationStage(
-            TokenizationConfig(
-                mode="hybrid",
-                formula_token_mode="single",
                 terms=terms,
+                gold_dir="gold/normalization"
             )
         ),
-        VectorizationStage(
-            VectorizationConfig(
-                dense_model_path=str(model_path),
-                dense_model_repo="intfloat/multilingual-e5-small",
-                dense_model_auto_download=True,
-                dense_device="cpu",
-                dense_max_seq_length=512,
-                dense_passage_prefix="passage: ",
-                sparse_method="tfidf",
-                token_source="cl100k_base",
-                use_normalized_tables=True,
-                include_table_tokens_in_chunk_sparse=True,
-                table_text_in_chunk_dense=True,
-                formula_mode="ast",
-                table_mode="header_type_rows",
-                vector_store="qdrant",
-            )
-        ),
-        GraphBuildingStage(graph_config),
+        # ChunkingStage(
+        #     ChunkingConfig(
+        #         chunk_size_tokens=800,
+        #         chunk_overlap_percent=0.15,
+        #     )
+        # ),
+        # TokenizationStage(
+        #     TokenizationConfig(
+        #         mode="hybrid",
+        #         formula_token_mode="single",
+        #         terms=terms,
+        #     )
+        # ),
+        # VectorizationStage(
+        #     VectorizationConfig(
+        #         dense_model_path=str(model_path),
+        #         dense_model_repo="intfloat/multilingual-e5-small",
+        #         dense_model_auto_download=True,
+        #         dense_device="cpu",
+        #         dense_max_seq_length=512,
+        #         dense_passage_prefix="passage: ",
+        #         sparse_method="tfidf",
+        #         token_source="cl100k_base",
+        #         use_normalized_tables=True,
+        #         include_table_tokens_in_chunk_sparse=True,
+        #         table_text_in_chunk_dense=True,
+        #         formula_mode="ast",
+        #         table_mode="header_type_rows",
+        #         vector_store="qdrant",
+        #     )
+        # ),
+        # GraphBuildingStage(graph_config),
     ]
 
     for stage in stages:
@@ -146,9 +154,9 @@ def main():
 
     print(f"Graph: {current_input / (graph_config.output_filename + graph_config.output_suffix)}")
 
-    default_output = run_stage(
+    run_stage(
         stage=GraphBuildingDefaultStage(
-            GraphBuildingDefaultConfig.from_json(
+            GraphBuildingConfig.from_json(
                 project_root / "configs" / "config.json",
                 ontology_path=(
                     project_root
@@ -167,10 +175,9 @@ def main():
                 ),
             )
         ),
-        input_dir=cleared_input,
+        input_dir=current_input,
         output_root=output_root,
     )
-    print(f"Graph from cleared Markdown: {default_output / 'knowledge_graph.graphml'}")
 
 
 if __name__ == "__main__":
