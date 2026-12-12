@@ -1,28 +1,29 @@
 {
   "stage": "vectorization",
-  "generated_at": "2026-10-06T15:06:31.862272+00:00",
+  "generated_at": "2026-10-07T12:19:18.874672+00:00",
   "meta": {
-    "quality_note": "Качественные метрики векторизации требуют эталонного набора запросов и релевантных чанков. Для таблиц отдельно проверяется покрытие структурированными таблицами из normalization.",
     "expected_quality_metrics": [
       "hit_rate_at_10",
       "mrr",
       "ndcg_at_10",
-      "cosine_similarity",
-      "mteb",
       "beir",
+      "mteb",
       "ru_mteb",
+      "cosine_similarity",
       "table_structured_coverage"
     ],
     "thresholds": {
       "hit_rate_at_10": "> 0.9",
       "mrr": "monitor",
       "ndcg_at_10": "monitor",
-      "cosine_similarity": "monitor",
-      "mteb": "monitor",
-      "beir": "monitor",
-      "ru_mteb": "monitor",
-      "table_structured_coverage": "monitor"
+      "cosine_similarity": "0.5-0.95 (соседние чанки); вне диапазона — плохой chunking или модель",
+      "cosine_pairwise_mean": "0.2-0.8; >0.9 = коллапс эмбеддингов, <0.1 = шум",
+      "table_structured_coverage": "1.0",
+      "beir": "monitor (внешний бенчмарк)",
+      "mteb": "monitor (внешний бенчмарк)",
+      "ru_mteb": "monitor (внешний бенчмарк)"
     },
+    "quality_note": "hit_rate/mrr/ndcg считаются по gold-запросам gold_dir/<stem>.queries.json (in-pipeline ранжирование, без внешнего хранилища); beir — локальный датасет в BEIR-формате; mteb/ru_mteb — опциональный хук библиотеки mteb; cosine_similarity — бесссылочная когерентность соседних чанков.",
     "libraries": [
       "sklearn",
       "sentence-transformers",
@@ -42,27 +43,28 @@
     "note": "cl100k_base используется для разреженного поиска и контроля длины блоков. Таблицы векторизуются через структурированные записи из normalization/tables: заголовки, типы, единицы, строки и формулы. Для плотных эмбеддингов используется локальная модель, если задан путь в dense_model_path."
   },
   "counters": {
-    "chunks_in": 169,
+    "chunks_in": 168,
     "normalized_tables_loaded": 12,
-    "formulas_vectorized": 199,
-    "numunits_indexed": 460,
+    "formulas_vectorized": 195,
+    "numunits_indexed": 445,
     "tables_matched": 12,
     "table_sparse_tokens_added": 1583,
     "tables_unmatched": 2,
-    "sparse_vocab_size": 2071,
-    "chunk_dense_encoded": 169,
+    "sparse_vocab_size": 2120,
+    "chunk_dense_encoded": 168,
     "table_dense_encoded": 14,
     "tables_vectorized": 14,
     "dense_model_used": 2,
-    "dense_vectors": 169,
-    "sparse_vectors": 169,
+    "dense_vectors": 168,
+    "sparse_vectors": 168,
+    "gold_queries": 15,
     "files_processed": 2
   },
   "gauges": {
     "config": {
       "encoding": "utf-8",
-      "dense_model_path": "C:\\Users\\User\\Desktop\\projects\\GraphTheory_HW3\\models\\multilingual-e5-small",
-      "dense_model_repo": "intfloat/multilingual-e5-small",
+      "dense_model_path": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\models\\multilingual-e5-small",
+      "dense_model_repo": "Alibaba-NLP/gte-multilingual-base",
       "dense_model_auto_download": true,
       "dense_device": "cpu",
       "dense_max_seq_length": 512,
@@ -76,7 +78,7 @@
       "tables_subdir": "tables",
       "tables_dir": "",
       "include_table_tokens_in_chunk_sparse": true,
-      "table_text_in_chunk_dense": true,
+      "table_text_in_chunk_dense": false,
       "max_table_chars": 4000,
       "formula_mode": "ast",
       "table_mode": "header_type_rows",
@@ -86,37 +88,54 @@
       "quantization": "none",
       "vector_store": "qdrant",
       "output_suffix": ".vectors",
-      "tables_output_suffix": ".tables.vectors"
+      "tables_output_suffix": ".tables.vectors",
+      "gold_dir": "gold/vectorization",
+      "eval_top_k": 10,
+      "dense_query_prefix": "query: ",
+      "beir_dataset_dir": "",
+      "beir_max_docs": 5000,
+      "enable_mteb": false,
+      "mteb_task_names": [],
+      "max_eval_pairs": 20000
     },
-    "input_files": 2
+    "input_files": 2,
+    "retrieval_sparse_hit_rate_at_10": 0.5333,
+    "retrieval_hybrid_hit_rate_at_10": 1.0,
+    "gold_queries": 15,
+    "cosine_pairwise_mean": 0.8894
   },
   "quality": {
-    "hit_rate_at_10": null,
-    "mrr": null,
-    "ndcg_at_10": null,
-    "cosine_similarity": null,
-    "mteb": null,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.66,
+    "ndcg_at_10": 0.6866,
     "beir": null,
+    "mteb": null,
     "ru_mteb": null,
-    "table_structured_coverage": null
+    "cosine_similarity": 0.9329,
+    "table_structured_coverage": 0.8571
   },
   "per_file": [
     {
       "file": "ganoshenko.chunks.tokens.json",
-      "chunks_in": 152,
+      "chunks_in": 151,
       "normalized_tables_loaded": 11,
-      "formulas_vectorized": 185,
-      "numunits_indexed": 441,
+      "formulas_vectorized": 181,
+      "numunits_indexed": 426,
       "tables_matched": 11,
       "table_sparse_tokens_added": 1503,
       "tables_unmatched": 1,
-      "sparse_vocab_size": 1520,
-      "chunk_dense_encoded": 152,
+      "sparse_vocab_size": 1561,
+      "chunk_dense_encoded": 151,
       "table_dense_encoded": 12,
       "tables_vectorized": 12,
       "dense_model_used": 1,
-      "dense_vectors": 152,
-      "sparse_vectors": 152
+      "dense_vectors": 151,
+      "sparse_vectors": 151,
+      "cosine_adjacent_mean": 0.9318,
+      "gold_queries": 9,
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.4333,
+      "ndcg_at_10": 0.5126
     },
     {
       "file": "vanadiy.chunks.tokens.json",
@@ -127,13 +146,18 @@
       "table_sparse_tokens_added": 80,
       "tables_unmatched": 1,
       "numunits_indexed": 19,
-      "sparse_vocab_size": 551,
+      "sparse_vocab_size": 559,
       "chunk_dense_encoded": 17,
       "table_dense_encoded": 2,
       "tables_vectorized": 2,
       "dense_model_used": 1,
       "dense_vectors": 17,
-      "sparse_vectors": 17
+      "sparse_vectors": 17,
+      "cosine_adjacent_mean": 0.9427,
+      "gold_queries": 6,
+      "hit_rate_at_10": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_10": 0.9475
     }
   ]
 }

@@ -1,0 +1,1100 @@
+{
+  "dirty": {
+    "path": "output/graph_building_default/knowledge_graph.graphml",
+    "types": {
+      "vertices": 310,
+      "edges": 373,
+      "vertices_by_type": {
+        "ИЗДЕЛИЕ": 19,
+        "МАТЕРИАЛ": 36,
+        "МИКРОСТРУКТУРА": 64,
+        "ПАРАМЕТР": 55,
+        "СВОЙСТВО": 32,
+        "СОЕДИНЕНИЕ": 18,
+        "ТЕХНОЛОГИЧЕСКИЙ_ПРОЦЕСС": 70,
+        "ХИМИЧЕСКИЙ_ЭЛЕМЕНТ": 16
+      },
+      "edges_by_type": {
+        "ВЛИЯЕТ_НА": 54,
+        "ИЗМЕРЯЕТСЯ": 21,
+        "ПРЕВРАЩАЕТСЯ_В": 26,
+        "ПРИМЕНЯЕТСЯ_В": 35,
+        "СОДЕРЖИТ": 76,
+        "ТОРМОЗИТ": 8,
+        "ТРЕБУЕТ": 8,
+        "УЛУЧШАЕТ": 72,
+        "УСКОРЯЕТ": 9,
+        "УХУДШАЕТ": 17,
+        "ФОРМИРУЕТ": 47
+      }
+    },
+    "indicators": {
+      "components": 44,
+      "largest_component": 207,
+      "largest_component_share": 0.6677,
+      "component_sizes_top5": [
+        207,
+        5,
+        4,
+        4,
+        4
+      ],
+      "isolated": 0,
+      "leaves": 193,
+      "bridges": 194,
+      "articulation_points": 82,
+      "cyclomatic_number": 107,
+      "cycles": 107,
+      "back_edges_dfs": 107,
+      "self_loops": 0,
+      "avg_degree": 2.406,
+      "median_degree": 1.0,
+      "min_degree": 1,
+      "max_degree": 37,
+      "degree_hist": {
+        "1": 193,
+        "2": 51,
+        "3": 22,
+        "4": 10,
+        "5": 8,
+        "6": 3,
+        "7": 3,
+        "8": 4,
+        "9": 4,
+        "10": 2,
+        ">10": 10
+      },
+      "top_hubs": [
+        {
+          "label": "05Г2МФБ",
+          "degree": 37
+        },
+        {
+          "label": "10Г2ФБ",
+          "degree": 23
+        },
+        {
+          "label": "феррит",
+          "degree": 21
+        },
+        {
+          "label": "сталь 05Г2МФБ",
+          "degree": 18
+        },
+        {
+          "label": "ТМКП",
+          "degree": 17
+        }
+      ]
+    },
+    "completeness": {
+      "reference": "norm",
+      "reference_files": [
+        "output/normalization/ganoshenko.md",
+        "output/normalization/vanadiy.md"
+      ],
+      "content_tokens_total": 10735,
+      "token_coverage_labels": 0.566,
+      "token_coverage_graph_text": 0.8691,
+      "unique_terms_total": 1564,
+      "unique_coverage_labels": 0.1848,
+      "unique_coverage_graph_text": 0.5192,
+      "sentences_total": 714,
+      "sentences_with_entity": 656,
+      "sentence_coverage_entity": 0.9188,
+      "sentences_with_evidence": 76,
+      "sentence_coverage_evidence": 0.1064,
+      "coverage": 0.566
+    },
+    "noise": {
+      "noisy_nodes": 0,
+      "noisy_ratio": 0.0,
+      "edges_on_noisy_nodes": 0,
+      "edges_on_noisy_ratio": 0.0,
+      "noisy_evidence_nodes": 16,
+      "noisy_evidence_edges": 15,
+      "edges_without_relation": 0,
+      "merged_entities": 2,
+      "merged_entities_ratio": 0.0065,
+      "noisy_plus_merged": 2,
+      "noisy_plus_merged_ratio": 0.0065,
+      "breakdown": {},
+      "sample_labels_by_reason": {},
+      "sample_merged_labels": [
+        "микро- и макрохолодильники",
+        "печь для нагрева и охлаждения образцов"
+      ]
+    },
+    "coreferences": {
+      "pronoun_label_nodes": 0,
+      "pronoun_nodes_with_candidate": 0,
+      "sample_pronoun_nodes": [],
+      "duplicate_groups": 31,
+      "redundant_nodes": 44,
+      "unique_nodes_after_dedup": 266,
+      "duplicate_ratio": 0.1654,
+      "duplicate_ratio_of_all": 0.1419,
+      "duplicate_groups_split_across_components": 9,
+      "sample_duplicate_groups": [
+        [
+          "вязкость",
+          "ударная вязкость",
+          "KCV",
+          "ударная_вязкость"
+        ],
+        [
+          "К65",
+          "К65 (X80)",
+          "X80",
+          "трубная ниобийсодержащая сталь категории X80"
+        ],
+        [
+          "аустенитное зерно",
+          "аустенитное_зерно",
+          "аустенит",
+          "аустенит"
+        ],
+        [
+          "низколегированная сталь",
+          "05Г2МФБ",
+          "сталь 05Г2МФБ"
+        ],
+        [
+          "ТМКП",
+          "термомеханическая контролируемая прокатка",
+          "термомеханическая прокатка"
+        ],
+        [
+          "К60",
+          "К60 (X70)",
+          "Сталь категории X70"
+        ],
+        [
+          "предел текучести",
+          "предел_текучести",
+          "физический предел текучести"
+        ],
+        [
+          "феррит",
+          "ферритные зерна",
+          "ферритное зерно"
+        ],
+        [
+          "Mo",
+          "Мо",
+          "молибдена"
+        ],
+        [
+          "площадка текучести",
+          "площадка текучести",
+          "площадка_текучести"
+        ]
+      ],
+      "edges_with_evidence": 373,
+      "edges_with_anaphora": 29,
+      "edges_unresolved_anaphora": 24,
+      "unresolved_anaphora_ratio": 0.8276,
+      "unresolved_anaphora_share": 0.0643,
+      "nodes_with_evidence": 286,
+      "nodes_evidence_unresolved_anaphora": 7,
+      "unresolved_anaphora_nodes_ratio": 0.0245,
+      "sample_unresolved_edges": [
+        "свариваемость —[ВЛИЯЕТ_НА]→ углеродный_эквивалент | для описания влияния базового химического состава стали на ее склонность к образованию холодных трещ",
+        "свариваемость —[ВЛИЯЕТ_НА]→ параметр_стойкости_против_растрескивания | для описания влияния базового химического состава стали на ее склонность к образованию холодных трещ",
+        "углеродный_эквивалент —[ВЛИЯЕТ_НА]→ параметр_стойкости_против_растрескивания | для описания влияния базового химического состава стали на ее склонность к образованию холодных трещ",
+        "ударная вязкость —[ВЛИЯЕТ_НА]→ температура испытания | При температуре испытания +20 °C она в обеих сталях монотонно падает при снижении температуры оконча",
+        "трубный передел —[УЛУЧШАЕТ]→ эффект Баушингера | знакопеременная пластическая деформация, которой подвергается металл при трубном переделе, оказывает"
+      ]
+    },
+    "integrity": {
+      "nodes_with_formula": 8,
+      "nodes_with_broken_formula": 0,
+      "edges_with_broken_formula": 0,
+      "nodes_with_table_markup": 0,
+      "labels_with_table_markup": 0,
+      "source": "raw",
+      "source_union": [
+        "raw",
+        "norm"
+      ],
+      "formulas_in_source": 153,
+      "formula_placeholders_in_source": 0,
+      "formulas_retained_exact": 15,
+      "formula_retention": 0.098,
+      "formula_token_retention": 0.713,
+      "formula_placeholders_retained": 0,
+      "tables_in_source": 21,
+      "table_placeholders_in_source": 0,
+      "tables_fully_preserved": 0,
+      "table_cells_in_source": 1697,
+      "table_cell_retention": 0.2628,
+      "table_placeholders_retained": 0
+    },
+    "domain": {
+      "total": 145,
+      "covered": 115,
+      "ratio": 0.7931,
+      "by_layer": {
+        "lexical_exact": 74,
+        "lexical_contained": 16,
+        "property_evidence": 15,
+        "edge_context": 5,
+        "structural_bfs": 5,
+        "described_only": 0,
+        "partial": 7,
+        "missing": 23
+      },
+      "ratio_lexical_only": 0.6207,
+      "connectivity_of_covered": 0.6603,
+      "uncovered_terms": [
+        "прямошовные трубы",
+        "хром",
+        "полигональный феррит",
+        "аустенизация",
+        "вакуумная дегазация",
+        "экспандирование",
+        "обжатие",
+        "термодеформационный режим",
+        "микротвёрдость",
+        "тепловложение",
+        "линия сплавления",
+        "сульфидные включения",
+        "центральная сегрегация",
+        "слоистое разрушение",
+        "флокены",
+        "волосовины",
+        "ударный изгиб по Шарпи",
+        "испытания падающим грузом",
+        "рентгенофазовый анализ",
+        "электронная микроскопия",
+        "просвечивающая электронная микроскопия",
+        "растровая электронная микроскопия",
+        "дилатометрия",
+        "термокинетическая диаграмма",
+        "API Spec 5L",
+        "РАО Газпром",
+        "ВНИИГАЗ",
+        "Харцызский трубный завод",
+        "ГОСТ 1497",
+        "ГОСТ 9454"
+      ]
+    },
+    "consistency": {
+      "structural": {
+        "edges_checked": 373,
+        "edges_without_evidence": 0,
+        "evidence_not_found_in_text": 144,
+        "endpoint_not_in_evidence": 287,
+        "pairs_with_multiple_relations": 0,
+        "weak_edges": 320,
+        "weak_edge_ratio": 0.8579,
+        "sample_weak_edges": [
+          "газопровод —[ВЛИЯЕТ_НА]→ рабочее давление",
+          "вязкость —[УЛУЧШАЕТ]→ низкоуглеродистая_сталь",
+          "вязкость —[УХУДШАЕТ]→ верхний_бейнит",
+          "вязкость —[УХУДШАЕТ]→ дисперсионное_твердение",
+          "вязкость —[УЛУЧШАЕТ]→ измельчение зерна"
+        ],
+        "sample_multi_relation_pairs": []
+      },
+      "llm": {
+        "status": "complete",
+        "prompt_version": 2,
+        "sampled": 20,
+        "answered": 20,
+        "ok": 3,
+        "doubtful": 13,
+        "contradiction": 4,
+        "mean_score": 0.475,
+        "contradiction_ratio": 0.2,
+        "task_files": [
+          "graph_metrics\\llm\\tasks_dirty_01.json",
+          "graph_metrics\\llm\\tasks_dirty_02.json"
+        ],
+        "issues_sample": [
+          {
+            "id": "dirty:N6740ed138d88ff0a",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n0->n1"
+              ],
+              "reason": "evidence говорит о росте рабочих параметров из-за эффективности транспортировки, а не о влиянии газопровода на рабочее давление"
+            }
+          },
+          {
+            "id": "dirty:N2ae32a4d1637fd9c",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n0"
+              ],
+              "reason": "evidence говорит о росте рабочих параметров из-за эффективности транспортировки, а не о влиянии газопровода на рабочее давление"
+            }
+          },
+          {
+            "id": "dirty:N3afb0cb0e62b1cf7",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n0->n1",
+                "n0->n2",
+                "n1->n2"
+              ],
+              "reason": "evidence лишь перечисляет вязкость, сопротивление хрупкому разрушению и свариваемость, не утверждая влияния между ними"
+            }
+          },
+          {
+            "id": "dirty:N3afb0cb0e62b1cf7",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n6"
+              ],
+              "reason": "evidence об упрочнении низкоуглеродистым бейнитом не подтверждает связь со свариваемостью"
+            }
+          },
+          {
+            "id": "dirty:N583a885ca389d360",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n3->n0",
+                "n2->n0",
+                "n3->n2"
+              ],
+              "reason": "evidence лишь перечисляет характеристики, не утверждая влияния между вязкостью, свариваемостью и сопротивлением хрупкому разрушению"
+            }
+          },
+          {
+            "id": "dirty:N583a885ca389d360",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n2->n8",
+                "n2->n7",
+                "n2->n9"
+              ],
+              "reason": "evidence о низкоуглеродистом бейните и химсоставе не подтверждает влияние свариваемости на эти узлы"
+            }
+          },
+          {
+            "id": "dirty:N4b16f1a2e6e14965",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n2->n0",
+                "n0->n3",
+                "n2->n3"
+              ],
+              "reason": "evidence лишь перечисляет характеристики, не утверждая влияния между вязкостью, свариваемостью и сопротивлением хрупкому разрушению"
+            }
+          },
+          {
+            "id": "dirty:N4b16f1a2e6e14965",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n4"
+              ],
+              "reason": "evidence о механических свойствах листов не подтверждает влияние стали 05Г2МФБ на сталь 10Г2ФБ"
+            }
+          },
+          {
+            "id": "dirty:Nb295aeba3d81e31f",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n3",
+                "n1->n2",
+                "n2->n3"
+              ],
+              "reason": "evidence лишь перечисляет характеристики, не утверждая влияния между вязкостью, свариваемостью и сопротивлением хрупкому разрушению"
+            }
+          },
+          {
+            "id": "dirty:Na364e8ae16874178",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n3",
+                "n1->n2",
+                "n2->n3"
+              ],
+              "reason": "evidence лишь перечисляет характеристики, не утверждая влияния между вязкостью, свариваемостью и сопротивлением хрупкому разрушению"
+            }
+          }
+        ]
+      },
+      "mean": 0.475
+    },
+    "diagnostics": {
+      "ok": true,
+      "notes": []
+    }
+  },
+  "clean": {
+    "path": "output/graph_building/knowledge_graph.graphml",
+    "types": {
+      "vertices": 259,
+      "edges": 325,
+      "vertices_by_type": {
+        "ИЗДЕЛИЕ": 12,
+        "МАТЕРИАЛ": 28,
+        "МИКРОСТРУКТУРА": 45,
+        "ПАРАМЕТР": 47,
+        "СВОЙСТВО": 32,
+        "СОЕДИНЕНИЕ": 21,
+        "ТЕХНОЛОГИЧЕСКИЙ_ПРОЦЕСС": 65,
+        "ХИМИЧЕСКИЙ_ЭЛЕМЕНТ": 9
+      },
+      "edges_by_type": {
+        "ВЛИЯЕТ_НА": 43,
+        "ИЗМЕРЯЕТСЯ": 24,
+        "ПРЕВРАЩАЕТСЯ_В": 24,
+        "ПРИМЕНЯЕТСЯ_В": 18,
+        "СОДЕРЖИТ": 74,
+        "ТОРМОЗИТ": 17,
+        "ТРЕБУЕТ": 11,
+        "УЛУЧШАЕТ": 38,
+        "УСКОРЯЕТ": 12,
+        "УХУДШАЕТ": 23,
+        "ФОРМИРУЕТ": 41
+      }
+    },
+    "indicators": {
+      "components": 30,
+      "largest_component": 173,
+      "largest_component_share": 0.668,
+      "component_sizes_top5": [
+        173,
+        6,
+        6,
+        4,
+        4
+      ],
+      "isolated": 0,
+      "leaves": 143,
+      "bridges": 157,
+      "articulation_points": 75,
+      "cyclomatic_number": 96,
+      "cycles": 96,
+      "back_edges_dfs": 96,
+      "self_loops": 0,
+      "avg_degree": 2.51,
+      "median_degree": 1,
+      "min_degree": 1,
+      "max_degree": 33,
+      "degree_hist": {
+        "1": 143,
+        "2": 53,
+        "3": 27,
+        "4": 8,
+        "5": 5,
+        "6": 7,
+        "7": 1,
+        "8": 3,
+        "9": 2,
+        "10": 1,
+        ">10": 9
+      },
+      "top_hubs": [
+        {
+          "label": "05Г2МФБ",
+          "degree": 33
+        },
+        {
+          "label": "аустенит",
+          "degree": 31
+        },
+        {
+          "label": "феррит",
+          "degree": 23
+        },
+        {
+          "label": "бейнит",
+          "degree": 15
+        },
+        {
+          "label": "10Г2ФБ",
+          "degree": 15
+        }
+      ]
+    },
+    "completeness": {
+      "reference": "norm",
+      "reference_files": [
+        "output/normalization/ganoshenko.md",
+        "output/normalization/vanadiy.md"
+      ],
+      "content_tokens_total": 10735,
+      "token_coverage_labels": 0.4957,
+      "token_coverage_graph_text": 0.8588,
+      "unique_terms_total": 1564,
+      "unique_coverage_labels": 0.1477,
+      "unique_coverage_graph_text": 0.4994,
+      "sentences_total": 714,
+      "sentences_with_entity": 661,
+      "sentence_coverage_entity": 0.9258,
+      "sentences_with_evidence": 71,
+      "sentence_coverage_evidence": 0.0994,
+      "coverage": 0.4957
+    },
+    "noise": {
+      "noisy_nodes": 0,
+      "noisy_ratio": 0.0,
+      "edges_on_noisy_nodes": 0,
+      "edges_on_noisy_ratio": 0.0,
+      "noisy_evidence_nodes": 4,
+      "noisy_evidence_edges": 2,
+      "edges_without_relation": 0,
+      "merged_entities": 2,
+      "merged_entities_ratio": 0.0077,
+      "noisy_plus_merged": 2,
+      "noisy_plus_merged_ratio": 0.0077,
+      "breakdown": {},
+      "sample_labels_by_reason": {},
+      "sample_merged_labels": [
+        "конгломерат мартенсит и аустенит",
+        "закалка и отпуск"
+      ]
+    },
+    "coreferences": {
+      "pronoun_label_nodes": 0,
+      "pronoun_nodes_with_candidate": 0,
+      "sample_pronoun_nodes": [],
+      "duplicate_groups": 28,
+      "redundant_nodes": 44,
+      "unique_nodes_after_dedup": 215,
+      "duplicate_ratio": 0.2047,
+      "duplicate_ratio_of_all": 0.1699,
+      "duplicate_groups_split_across_components": 12,
+      "sample_duplicate_groups": [
+        [
+          "05Г2МФБ",
+          "ферритно-бейнитно-мартенситная сталь 05Г2МФБ",
+          "сталь 05Г2МФБ",
+          "сталь",
+          "X80",
+          "К65"
+        ],
+        [
+          "ударная_вязкость",
+          "ударный вязкость KCV",
+          "ударный вязкость",
+          "ударная вязкость",
+          "KCV",
+          "ударный вязкость KCV"
+        ],
+        [
+          "термомеханический контролирующий прокатка",
+          "термомеханический_контролируемый_прокатка",
+          "термомеханический контролировать прокатка",
+          "ТМКП",
+          "термомеханическая прокатка"
+        ],
+        [
+          "ферритно-перлитный структура",
+          "ферритно-перлитный",
+          "ферритно-перлитная структура",
+          "ферритно-перлитная"
+        ],
+        [
+          "температура",
+          "температура 973,15 K",
+          "температура 1273,15 K"
+        ],
+        [
+          "ферритно-бейнитный структура",
+          "ферритно-бейнитная структура"
+        ],
+        [
+          "предел текучесть",
+          "предел текучести"
+        ],
+        [
+          "10Г2ФБ",
+          "сталь 10Г2ФБ"
+        ],
+        [
+          "толщина листа",
+          "толщина_листа"
+        ],
+        [
+          "мартенсит",
+          "низкоуглеродистый мартенсит"
+        ]
+      ],
+      "edges_with_evidence": 325,
+      "edges_with_anaphora": 32,
+      "edges_unresolved_anaphora": 31,
+      "unresolved_anaphora_ratio": 0.9688,
+      "unresolved_anaphora_share": 0.0954,
+      "nodes_with_evidence": 222,
+      "nodes_evidence_unresolved_anaphora": 6,
+      "unresolved_anaphora_nodes_ratio": 0.027,
+      "sample_unresolved_edges": [
+        "предел текучесть —[ВЛИЯЕТ_НА]→ толщина листа | низкий значение предел текучесть наблюдаться на образец, для который диаграмма напряжение-деформация",
+        "ТМКП —[СОДЕРЖИТ]→ 05Г2МФБ | сравнительный исследование их структура современный металлофизический метод, с привлечение оптически",
+        "05Г2МФБ —[ФОРМИРУЕТ]→ бейнит | Максимальный значение ударный вязкость ОШЗ стать 05Г2МФБ наблюдаться при формирование в она один стр",
+        "К65 —[ПРИМЕНЯЕТСЯ_В]→ высокотемпературный контролируемый прокат | при производство высокопрочный хладостойкий трубный сталь категория прочность К65 она не мочь быть и",
+        "мартенсит —[СОДЕРЖИТ]→ сталь 05Г2МФБ | при ускоренный охлаждение толстый стальной лист из этот стать можно рассчитывать на получение в изде"
+      ]
+    },
+    "integrity": {
+      "nodes_with_formula": 5,
+      "nodes_with_broken_formula": 0,
+      "edges_with_broken_formula": 2,
+      "nodes_with_table_markup": 0,
+      "labels_with_table_markup": 0,
+      "source": "raw",
+      "source_union": [
+        "raw",
+        "norm"
+      ],
+      "formulas_in_source": 153,
+      "formula_placeholders_in_source": 0,
+      "formulas_retained_exact": 7,
+      "formula_retention": 0.0458,
+      "formula_token_retention": 0.6704,
+      "formula_placeholders_retained": 0,
+      "tables_in_source": 21,
+      "table_placeholders_in_source": 0,
+      "tables_fully_preserved": 0,
+      "table_cells_in_source": 1697,
+      "table_cell_retention": 0.2451,
+      "table_placeholders_retained": 0
+    },
+    "domain": {
+      "total": 145,
+      "covered": 114,
+      "ratio": 0.7862,
+      "by_layer": {
+        "lexical_exact": 54,
+        "lexical_contained": 14,
+        "property_evidence": 44,
+        "edge_context": 0,
+        "structural_bfs": 2,
+        "described_only": 0,
+        "partial": 7,
+        "missing": 24
+      },
+      "ratio_lexical_only": 0.469,
+      "connectivity_of_covered": 0.4781,
+      "uncovered_terms": [
+        "рабочее давление газа",
+        "медь",
+        "углеродный эквивалент",
+        "параметр трещиностойкости",
+        "карбонитридная фаза",
+        "верхний бейнит",
+        "аустенизация",
+        "вакуумная дегазация",
+        "экспандирование",
+        "термодеформационный режим",
+        "замедленное охлаждение в стопе",
+        "физический предел текучести",
+        "вязкое разрушение",
+        "термический цикл сварки",
+        "скорость охлаждения при сварке",
+        "тепловложение",
+        "холодные трещины",
+        "линия сплавления",
+        "автоматическая сварка под флюсом",
+        "ручная дуговая сварка",
+        "сульфидные включения",
+        "центральная сегрегация",
+        "осевые трещины",
+        "флокены",
+        "волосовины",
+        "испытания падающим грузом",
+        "металлографический анализ",
+        "рентгенофазовый анализ",
+        "дилатометрия",
+        "ГОСТ 1497",
+        "ГОСТ 9454"
+      ]
+    },
+    "consistency": {
+      "structural": {
+        "edges_checked": 325,
+        "edges_without_evidence": 0,
+        "evidence_not_found_in_text": 121,
+        "endpoint_not_in_evidence": 274,
+        "pairs_with_multiple_relations": 0,
+        "weak_edges": 293,
+        "weak_edge_ratio": 0.9015,
+        "sample_weak_edges": [
+          "газопровод —[ПРИМЕНЯЕТСЯ_В]→ сталь К65",
+          "газопровод —[ВЛИЯЕТ_НА]→ пропускная способность",
+          "газопровод —[ВЛИЯЕТ_НА]→ металлоемкость",
+          "газопровод —[ВЛИЯЕТ_НА]→ эксплуатационные расходы",
+          "сталь К65 —[ФОРМИРУЕТ]→ ферритно-перлитный структура"
+        ],
+        "sample_multi_relation_pairs": []
+      },
+      "llm": {
+        "status": "complete",
+        "prompt_version": 2,
+        "sampled": 20,
+        "answered": 20,
+        "ok": 2,
+        "doubtful": 15,
+        "contradiction": 3,
+        "mean_score": 0.475,
+        "contradiction_ratio": 0.15,
+        "task_files": [
+          "graph_metrics\\llm\\tasks_clean_01.json",
+          "graph_metrics\\llm\\tasks_clean_02.json"
+        ],
+        "issues_sample": [
+          {
+            "id": "clean:N6740ed138d88ff0a",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n0->n2",
+                "n0->n3"
+              ],
+              "reason": "evidence содержит только размеры труб, не подтверждает влияние газопровода на пропускную способность и металлоемкость"
+            }
+          },
+          {
+            "id": "clean:N6740ed138d88ff0a",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n4",
+                "n1->n5"
+              ],
+              "reason": "одна сталь К65 указана формирующей две разные микроструктуры; evidence не подтверждает формирование"
+            }
+          },
+          {
+            "id": "clean:N8631ff59f1c981f1",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n0->n2",
+                "n0->n3"
+              ],
+              "reason": "сталь К65 одновременно формирует ферритно-бейнитную и ферритно-перлитную структуры; evidence это не подтверждает"
+            }
+          },
+          {
+            "id": "clean:N8631ff59f1c981f1",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n4",
+                "n1->n5",
+                "n1->n6"
+              ],
+              "reason": "evidence с размерами труб не подтверждает влияние газопровода на эти параметры"
+            }
+          },
+          {
+            "id": "clean:N2b9afdb2ac266e2e",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n0"
+              ],
+              "reason": "evidence о размерах труб не подтверждает влияние газопровода на пропускную способность"
+            }
+          },
+          {
+            "id": "clean:N2b9afdb2ac266e2e",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n2->n6"
+              ],
+              "reason": "evidence говорит об альтернативе увеличения толщины или прочности, а не о влиянии толщины на прочность"
+            }
+          },
+          {
+            "id": "clean:N0cf684977c52b983",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n0",
+                "n1->n3",
+                "n1->n4"
+              ],
+              "reason": "evidence с размерами труб не подтверждает влияние газопровода на металлоемкость, пропускную способность и эксплуатационные расходы"
+            }
+          },
+          {
+            "id": "clean:Nf6af843925207251",
+            "verdict": "doubtful",
+            "issue": {
+              "edges": [
+                "n1->n0",
+                "n1->n3",
+                "n1->n4"
+              ],
+              "reason": "evidence с размерами труб не подтверждает влияние газопровода на эксплуатационные расходы, пропускную способность и металлоемкость"
+            }
+          },
+          {
+            "id": "clean:Nd1f7a0080c07b97e",
+            "verdict": "contradiction",
+            "issue": {
+              "edges": [
+                "n1->n5"
+              ],
+              "reason": "relation УЛУЧШАЕТ противоречит evidence: повторный нагрев приводит к уменьшению предела текучести"
+            }
+          },
+          {
+            "id": "clean:Nd1f7a0080c07b97e",
+            "verdict": "contradiction",
+            "issue": {
+              "edges": [
+                "n4->n5"
+              ],
+              "reason": "relation ВЛИЯЕТ_НА противоречит evidence, где изменение при повторном нагреве не наблюдается"
+            }
+          }
+        ]
+      },
+      "mean": 0.475
+    },
+    "diagnostics": {
+      "ok": true,
+      "notes": []
+    }
+  },
+  "delta": {
+    "types": {
+      "edges": -48,
+      "edges_by_type": {
+        "ВЛИЯЕТ_НА": -11,
+        "ИЗМЕРЯЕТСЯ": 3,
+        "ПРЕВРАЩАЕТСЯ_В": -2,
+        "ПРИМЕНЯЕТСЯ_В": -17,
+        "СОДЕРЖИТ": -2,
+        "ТОРМОЗИТ": 9,
+        "ТРЕБУЕТ": 3,
+        "УЛУЧШАЕТ": -34,
+        "УСКОРЯЕТ": 3,
+        "УХУДШАЕТ": 6,
+        "ФОРМИРУЕТ": -6
+      },
+      "vertices": -51,
+      "vertices_by_type": {
+        "ИЗДЕЛИЕ": -7,
+        "МАТЕРИАЛ": -8,
+        "МИКРОСТРУКТУРА": -19,
+        "ПАРАМЕТР": -8,
+        "СВОЙСТВО": 0,
+        "СОЕДИНЕНИЕ": 3,
+        "ТЕХНОЛОГИЧЕСКИЙ_ПРОЦЕСС": -5,
+        "ХИМИЧЕСКИЙ_ЭЛЕМЕНТ": -7
+      }
+    },
+    "indicators": {
+      "articulation_points": -7,
+      "avg_degree": 0.104,
+      "back_edges_dfs": -11,
+      "bridges": -37,
+      "components": -14,
+      "cycles": -11,
+      "cyclomatic_number": -11,
+      "degree_hist": {
+        "1": -50,
+        "10": -1,
+        "2": 2,
+        "3": 5,
+        "4": -2,
+        "5": -3,
+        "6": 4,
+        "7": -2,
+        "8": -1,
+        "9": -2,
+        ">10": -1
+      },
+      "isolated": 0,
+      "largest_component": -34,
+      "largest_component_share": 0.0003,
+      "leaves": -50,
+      "max_degree": -4,
+      "median_degree": 0.0,
+      "min_degree": 0,
+      "self_loops": 0
+    },
+    "completeness": {
+      "content_tokens_total": 0,
+      "coverage": -0.0703,
+      "sentence_coverage_entity": 0.007,
+      "sentence_coverage_evidence": -0.007,
+      "sentences_total": 0,
+      "sentences_with_entity": 5,
+      "sentences_with_evidence": -5,
+      "token_coverage_graph_text": -0.0103,
+      "token_coverage_labels": -0.0703,
+      "unique_coverage_graph_text": -0.0198,
+      "unique_coverage_labels": -0.0371,
+      "unique_terms_total": 0
+    },
+    "consistency": {
+      "llm": {
+        "answered": 0,
+        "contradiction": -1,
+        "contradiction_ratio": -0.05,
+        "doubtful": 2,
+        "mean_score": 0.0,
+        "ok": -1,
+        "prompt_version": 0,
+        "sampled": 0
+      },
+      "mean": 0.0,
+      "structural": {
+        "edges_checked": -48,
+        "edges_without_evidence": 0,
+        "endpoint_not_in_evidence": -13,
+        "evidence_not_found_in_text": -23,
+        "pairs_with_multiple_relations": 0,
+        "weak_edge_ratio": 0.0436,
+        "weak_edges": -27
+      }
+    },
+    "coreferences": {
+      "duplicate_groups": -3,
+      "duplicate_groups_split_across_components": 3,
+      "duplicate_ratio": 0.0393,
+      "duplicate_ratio_of_all": 0.028,
+      "edges_unresolved_anaphora": 7,
+      "edges_with_anaphora": 3,
+      "edges_with_evidence": -48,
+      "nodes_evidence_unresolved_anaphora": -1,
+      "nodes_with_evidence": -64,
+      "pronoun_label_nodes": 0,
+      "pronoun_nodes_with_candidate": 0,
+      "redundant_nodes": 0,
+      "unique_nodes_after_dedup": -51,
+      "unresolved_anaphora_nodes_ratio": 0.0025,
+      "unresolved_anaphora_ratio": 0.1412,
+      "unresolved_anaphora_share": 0.0311
+    },
+    "noise": {
+      "edges_on_noisy_nodes": 0,
+      "edges_on_noisy_ratio": 0.0,
+      "edges_without_relation": 0,
+      "merged_entities": 0,
+      "merged_entities_ratio": 0.0012,
+      "noisy_evidence_edges": -13,
+      "noisy_evidence_nodes": -12,
+      "noisy_nodes": 0,
+      "noisy_plus_merged": 0,
+      "noisy_plus_merged_ratio": 0.0012,
+      "noisy_ratio": 0.0
+    },
+    "integrity": {
+      "edges_with_broken_formula": 2,
+      "formula_placeholders_in_source": 0,
+      "formula_placeholders_retained": 0,
+      "formula_retention": -0.0522,
+      "formula_token_retention": -0.0426,
+      "formulas_in_source": 0,
+      "formulas_retained_exact": -8,
+      "labels_with_table_markup": 0,
+      "nodes_with_broken_formula": 0,
+      "nodes_with_formula": -3,
+      "nodes_with_table_markup": 0,
+      "table_cell_retention": -0.0177,
+      "table_cells_in_source": 0,
+      "table_placeholders_in_source": 0,
+      "table_placeholders_retained": 0,
+      "tables_fully_preserved": 0,
+      "tables_in_source": 0
+    },
+    "domain": {
+      "by_layer": {
+        "described_only": 0,
+        "edge_context": -5,
+        "lexical_contained": -2,
+        "lexical_exact": -20,
+        "missing": 1,
+        "partial": 0,
+        "property_evidence": 29,
+        "structural_bfs": -3
+      },
+      "connectivity_of_covered": -0.1822,
+      "covered": -1,
+      "ratio": -0.0069,
+      "ratio_lexical_only": -0.1517,
+      "total": 0
+    }
+  },
+  "meta": {
+    "reference_text": {
+      "kind": "norm",
+      "files": [
+        "output/normalization/ganoshenko.md",
+        "output/normalization/vanadiy.md"
+      ]
+    },
+    "integrity_source": {
+      "kind": "raw",
+      "files": [
+        "input/ganoshenko.md",
+        "input/vanadiy.md"
+      ]
+    },
+    "domain_terms_count": 145,
+    "config": {
+      "bfs_depth": 2,
+      "bfs_width": 3,
+      "coref_depth": 3,
+      "coref_width": 5,
+      "noise_min_label_len": 2,
+      "noise_evidence_min_len": 15,
+      "symbol_ratio_threshold": 0.3,
+      "reference_text": "auto",
+      "integrity_source": "raw",
+      "token_min_len": 2,
+      "min_sentence_tokens": 3,
+      "evidence_match_threshold": 0.8,
+      "max_posting": 1500,
+      "formula_min_len": 3,
+      "use_embeddings": false,
+      "domain_threshold": 0.65,
+      "domain_partial_share": 0.5,
+      "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+      "llm_sample_n": 20,
+      "llm_items_per_file": 10,
+      "llm_max_edges_per_item": 30,
+      "llm_text_clip": 220,
+      "keybert_top_n": 150,
+      "keybert_ngram_range": [
+        1,
+        3
+      ],
+      "keybert_diversity": 0.5,
+      "random_seed": 42
+    },
+    "paths": {
+      "raw_texts": [
+        "input/ganoshenko.md",
+        "input/vanadiy.md"
+      ],
+      "clean_texts": [
+        "output/clearing/ganoshenko.md",
+        "output/clearing/vanadiy.md"
+      ],
+      "norm_texts": [
+        "output/normalization/ganoshenko.md",
+        "output/normalization/vanadiy.md"
+      ],
+      "dirty_graph": "output/graph_building_default/knowledge_graph.graphml",
+      "clean_graph": "output/graph_building/knowledge_graph.graphml",
+      "domain_terms": "graph_metrics/domain_terms.txt",
+      "output_report": "graph_metrics/comparison_report.json",
+      "verification_report": "graph_metrics/domain_verification.json",
+      "llm_dir": "graph_metrics/llm"
+    },
+    "llm_prompt_version": 2
+  }
+}

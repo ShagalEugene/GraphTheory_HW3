@@ -1,6 +1,6 @@
 {
   "stage": "chunking",
-  "generated_at": "2026-10-06T15:06:13.374271+00:00",
+  "generated_at": "2026-10-07T12:18:49.692395+00:00",
   "meta": {
     "expected_quality_metrics": [
       "avg_chunk_tokens",
@@ -29,24 +29,24 @@
     ]
   },
   "counters": {
-    "chars_before": 234778,
+    "chars_before": 234253,
     "display_math_protected": 9,
     "inline_math_protected": 213,
     "markdown_tables_protected": 12,
     "numunit_protected": 386,
-    "chunks_created": 169,
-    "tokens_total": 127249,
-    "tokens_sum_squares": 101480057,
+    "chunks_created": 168,
+    "tokens_total": 126280,
+    "tokens_sum_squares": 100339524,
     "sentences_total": 1212,
     "split_sentences": 10,
     "paragraphs_total": 673,
     "split_paragraphs": 2,
     "formulas_total": 222,
     "split_formulas": 0,
-    "oversized_chunks": 5,
-    "undersized_chunks": 11,
-    "overlap_tokens_total": 15581,
-    "chunks_with_overlap": 117,
+    "oversized_chunks": 3,
+    "undersized_chunks": 10,
+    "overlap_tokens_total": 14783,
+    "chunks_with_overlap": 114,
     "files_processed": 2
   },
   "gauges": {
@@ -75,10 +75,10 @@
     "input_files": 2
   },
   "quality": {
-    "avg_overlap_tokens": 92.2,
-    "overlap_ratio": 0.1224,
-    "avg_chunk_tokens": 752.95,
-    "std_chunk_tokens": 183.13,
+    "avg_overlap_tokens": 87.99,
+    "overlap_ratio": 0.1171,
+    "avg_chunk_tokens": 751.67,
+    "std_chunk_tokens": 179.6,
     "broken_sentences_ratio": 0.0083,
     "broken_paragraphs_ratio": 0.003,
     "broken_formulas_ratio": 0.0,
@@ -87,34 +87,34 @@
   "per_file": [
     {
       "file": "ganoshenko.md",
-      "chars_before": 208649,
+      "chars_before": 208151,
       "display_math_protected": 9,
       "inline_math_protected": 195,
       "markdown_tables_protected": 11,
       "numunit_protected": 370,
-      "chunks_created": 152,
-      "tokens_total": 113217,
-      "tokens_sum_squares": 89492595,
+      "chunks_created": 151,
+      "tokens_total": 112269,
+      "tokens_sum_squares": 88390699,
       "sentences_total": 1079,
       "split_sentences": 10,
       "paragraphs_total": 597,
       "split_paragraphs": 2,
       "formulas_total": 204,
       "split_formulas": 0,
-      "oversized_chunks": 5,
-      "undersized_chunks": 10,
-      "overlap_tokens_total": 13428,
-      "chunks_with_overlap": 105
+      "oversized_chunks": 3,
+      "undersized_chunks": 9,
+      "overlap_tokens_total": 12636,
+      "chunks_with_overlap": 102
     },
     {
       "file": "vanadiy.md",
-      "chars_before": 26129,
+      "chars_before": 26102,
       "inline_math_protected": 18,
       "markdown_tables_protected": 1,
       "numunit_protected": 16,
       "chunks_created": 17,
-      "tokens_total": 14032,
-      "tokens_sum_squares": 11987462,
+      "tokens_total": 14011,
+      "tokens_sum_squares": 11948825,
       "sentences_total": 133,
       "split_sentences": 0,
       "paragraphs_total": 76,
@@ -123,7 +123,7 @@
       "split_formulas": 0,
       "oversized_chunks": 0,
       "undersized_chunks": 1,
-      "overlap_tokens_total": 2153,
+      "overlap_tokens_total": 2147,
       "chunks_with_overlap": 12
     }
   ]

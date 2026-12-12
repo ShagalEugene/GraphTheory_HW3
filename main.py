@@ -37,6 +37,7 @@ def main():
         "Product Specification Level": "PSL",
         "Welding Crack Sensitivity": "PCM",
         "Crack Parameter": "PCM",
+        "термомеханическая обработка": "ТМО"
     }
 
     terms = (
@@ -46,7 +47,7 @@ def main():
         "ЦНИИчермет", "ИТЦ",
         "ГОСТ", "API", "ASTM", "PSL", "ТТ",
         "К60", "К65", "X70", "X80", "CE", "PCM", "KCV", "KCU",
-        "HV", "Sv", "T5", "T95", "Ar3", "Ac1", "Ac3", "ppm", "Me/C",
+        "HV", "Sv", "T5", "T95", "Ar3", "Ac1", "Ac3", "ppm", "Me/C", 
         "C", "Mn", "Si", "S", "P", "N", "H", "O", "Al", "Ca", "Ti",
         "V", "Nb", "Mo", "Cr", "Ni", "Cu", "W", "Ta", "Zr", "Hf", "B",
     )
@@ -109,37 +110,40 @@ def main():
                 gold_dir="gold/normalization"
             )
         ),
-        # ChunkingStage(
-        #     ChunkingConfig(
-        #         chunk_size_tokens=800,
-        #         chunk_overlap_percent=0.15,
-        #     )
-        # ),
-        # TokenizationStage(
-        #     TokenizationConfig(
-        #         mode="hybrid",
-        #         formula_token_mode="single",
-        #         terms=terms,
-        #     )
-        # ),
-        # VectorizationStage(
-        #     VectorizationConfig(
-        #         dense_model_path=str(model_path),
-        #         dense_model_repo="intfloat/multilingual-e5-small",
-        #         dense_model_auto_download=True,
-        #         dense_device="cpu",
-        #         dense_max_seq_length=512,
-        #         dense_passage_prefix="passage: ",
-        #         sparse_method="tfidf",
-        #         token_source="cl100k_base",
-        #         use_normalized_tables=True,
-        #         include_table_tokens_in_chunk_sparse=True,
-        #         table_text_in_chunk_dense=True,
-        #         formula_mode="ast",
-        #         table_mode="header_type_rows",
-        #         vector_store="qdrant",
-        #     )
-        # ),
+        ChunkingStage(
+            ChunkingConfig(
+                chunk_size_tokens=800,
+                chunk_overlap_percent=0.15,
+            )
+        ),
+        TokenizationStage(
+            TokenizationConfig(
+                mode="hybrid",
+                formula_token_mode="ast",
+                terms=terms,
+            )
+        ),
+        VectorizationStage(
+            VectorizationConfig(
+                dense_model_path=str(model_path),
+                dense_model_repo="Alibaba-NLP/gte-multilingual-base",
+                dense_model_auto_download=True,
+                dense_device="cpu",
+                dense_max_seq_length=512,
+                dense_passage_prefix="passage: ",
+                sparse_method="tfidf",
+                token_source="cl100k_base",
+                use_normalized_tables=True,
+                include_table_tokens_in_chunk_sparse=True,
+                table_text_in_chunk_dense=False,
+                formula_mode="ast",
+                table_mode="header_type_rows",
+                vector_store="qdrant",
+                gold_dir="gold/vectorization",
+                eval_top_k=10,
+                dense_query_prefix="query: ",
+            )
+        ),
         # GraphBuildingStage(graph_config),
     ]
 
@@ -154,30 +158,30 @@ def main():
 
     print(f"Graph: {current_input / (graph_config.output_filename + graph_config.output_suffix)}")
 
-    run_stage(
-        stage=GraphBuildingDefaultStage(
-            GraphBuildingConfig.from_json(
-                project_root / "configs" / "config.json",
-                ontology_path=(
-                    project_root
-                    / "configs"
-                    / "ontology.json"
-                ),
-                prompt_path=(
-                    project_root
-                    / "configs"
-                    / "extract.txt"
-                ),
-                llm_config_path=(
-                    project_root
-                    / "configs"
-                    / "llm.json"
-                ),
-            )
-        ),
-        input_dir=current_input,
-        output_root=output_root,
-    )
+    # run_stage(
+    #     stage=GraphBuildingDefaultStage(
+    #         GraphBuildingConfig.from_json(
+    #             project_root / "configs" / "config.json",
+    #             ontology_path=(
+    #                 project_root
+    #                 / "configs"
+    #                 / "ontology.json"
+    #             ),
+    #             prompt_path=(
+    #                 project_root
+    #                 / "configs"
+    #                 / "extract.txt"
+    #             ),
+    #             llm_config_path=(
+    #                 project_root
+    #                 / "configs"
+    #                 / "llm.json"
+    #             ),
+    #         )
+    #     ),
+    #     input_dir=current_input,
+    #     output_root=output_root,
+    # )
 
 
 if __name__ == "__main__":

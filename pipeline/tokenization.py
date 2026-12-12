@@ -72,6 +72,10 @@ class TokenizationStage(BaseStage):
     def list_input_files(self, ctx: StageContext) -> List[Path]:
         return sorted(ctx.input_dir.glob("*.chunks.json"))
 
+    # ------------------------------------------------------------------
+    # Основной проход
+    # ------------------------------------------------------------------
+
     def process_file(
         self,
         input_path: Path,
@@ -95,20 +99,20 @@ class TokenizationStage(BaseStage):
         }
 
         out_chunks: List[Dict[str, Any]] = []
-        original_texts: List[str] = []
+        protected_texts: List[str] = []
 
         global_table_index = 0
 
         for chunk in chunks_in:
-            chunk_out, chunk_metrics, registries = self._tokenize_chunk(
-                chunk, cfg, global_table_index
+            chunk_out, chunk_metrics, registries, protected_text = (
+                self._tokenize_chunk(chunk, cfg, global_table_index)
             )
 
             for key, value in chunk_metrics.items():
                 file_metrics[key] = file_metrics.get(key, 0) + value
 
             out_chunks.append(chunk_out)
-            original_texts.append(chunk.get("text", ""))
+            protected_texts.append(protected_text)
 
             chunk_key = str(chunk_out["index"])
 
@@ -122,9 +126,12 @@ class TokenizationStage(BaseStage):
                 vocab["tables"][chunk_key] = registries["TABLE"]
                 global_table_index += len(registries["TABLE"])
 
-        full_text = "\n".join(original_texts)
-
-        self._compute_oov(full_text, cfg, file_metrics)
+        # OOV считаем на тексте без спец-сущностей: LaTeX/таблицы/числа
+        # обрабатываются отдельно и не должны засорять оценку словаря.
+        oov_text = "\n".join(
+            SPECIAL_TOKEN_RE.sub(" ", text) for text in protected_texts
+        )
+        self._compute_oov(oov_text, cfg, file_metrics)
 
         file_metrics["tokens_total"] = sum(
             chunk["token_count"] for chunk in out_chunks
@@ -132,6 +139,8 @@ class TokenizationStage(BaseStage):
         file_metrics["sentences_total"] = sum(
             len(chunk["sentences"]) for chunk in out_chunks
         )
+
+        self._add_file_quality(file_metrics, cfg)
 
         tokens_path = output_dir / f"{input_path.stem}{cfg.output_suffix}.json"
         tokens_path.write_text(
@@ -162,6 +171,10 @@ class TokenizationStage(BaseStage):
 
         return tokens_path
 
+    # ------------------------------------------------------------------
+    # Термы / аббревиатуры
+    # ------------------------------------------------------------------
+
     def _get_term_patterns(self) -> List[re.Pattern]:
         if self._term_patterns is None:
             self._term_patterns = [
@@ -171,82 +184,16 @@ class TokenizationStage(BaseStage):
 
         return self._term_patterns
 
-    def _select_term_matches(
-        self,
-        text: str,
-    ) -> List[Tuple[int, int, str]]:
-        matches: List[Tuple[int, int, str, int]] = []
-
-        for pattern_index, pattern in enumerate(self._get_term_patterns()):
-            for match in pattern.finditer(text):
-                matches.append(
-                    (
-                        match.start(),
-                        match.end(),
-                        match.group(0),
-                        pattern_index,
-                    )
-                )
-
-        matches.sort(
-            key=lambda item: (
-                -(item[1] - item[0]),
-                item[0],
-                item[3],
-            )
-        )
-
-        selected: List[Tuple[int, int, str]] = []
-        occupied: List[Tuple[int, int]] = []
-
-        for start, end, value, _ in matches:
-            overlaps = False
-
-            for occ_start, occ_end in occupied:
-                if not (end <= occ_start or start >= occ_end):
-                    overlaps = True
-                    break
-
-            if overlaps:
-                continue
-
-            occupied.append((start, end))
-            selected.append((start, end, value))
-
-        selected.sort(key=lambda item: item[0])
-        return selected
-
-    def _protect_selected_terms(
-        self,
-        text: str,
-        matches: List[Tuple[int, int, str]],
-        registries: Dict[str, Dict[str, Any]],
-        metrics_local: Dict[str, int],
-    ) -> str:
-        registry = registries["ABBREV"]
-        replacements: List[Tuple[int, int, str]] = []
-
-        for start, end, content in matches:
-            idx = len(registry)
-            registry[str(idx)] = content
-
-            metrics_local["abbreviations_protected"] = (
-                metrics_local.get("abbreviations_protected", 0) + 1
-            )
-
-            replacements.append((start, end, f"[ABBREV_{idx}]"))
-
-        for start, end, marker in reversed(replacements):
-            text = text[:start] + marker + text[end:]
-
-        return text
+    # ------------------------------------------------------------------
+    # Токенизация чанка
+    # ------------------------------------------------------------------
 
     def _tokenize_chunk(
         self,
         chunk: Dict[str, Any],
         cfg: TokenizationConfig,
         global_table_index: int = 0,
-    ) -> Tuple[Dict[str, Any], Dict[str, int], Dict[str, Dict[str, Any]]]:
+    ) -> Tuple[Dict[str, Any], Dict[str, int], Dict[str, Dict[str, Any]], str]:
         text = chunk.get("text", "")
         index = chunk.get("index", 0)
 
@@ -263,10 +210,6 @@ class TokenizationStage(BaseStage):
                 text, registries["TABLE"], metrics_local, global_table_index
             )
 
-        metrics_local["formulas_found"] = metrics_local.get("formulas_found", 0) + len(
-            DISPLAY_MATH_RE.findall(text)
-        ) + len(INLINE_MATH_RE.findall(text))
-
         if cfg.protect_formulas:
             text = self._protect_pattern(
                 text, DISPLAY_MATH_RE, "FORMULA", registries, metrics_local, cfg
@@ -275,8 +218,14 @@ class TokenizationStage(BaseStage):
                 text, INLINE_MATH_RE, "FORMULA", registries, metrics_local, cfg
             )
 
-        metrics_local["numunit_found"] = metrics_local.get("numunit_found", 0) + len(
-            NUMUNIT_RE.findall(text)
+        metrics_local["formulas_found"] = (
+            metrics_local.get("formulas_found", 0)
+            + len(registries["FORMULA"])
+        )
+
+        metrics_local["numunit_found"] = (
+            metrics_local.get("numunit_found", 0)
+            + len(NUMUNIT_RE.findall(text))
         )
 
         if cfg.protect_numunit:
@@ -284,14 +233,23 @@ class TokenizationStage(BaseStage):
                 text, NUMUNIT_RE, "NUMUNIT", registries, metrics_local, cfg
             )
 
-        terms_found = 0
-
+        spans: List[Tuple[int, int]] = []
         for pattern in self._get_term_patterns():
-            terms_found += len(pattern.findall(text))
+            for match in pattern.finditer(text):
+                spans.append((match.start(), match.end()))
 
-        metrics_local["terms_found"] = metrics_local.get("terms_found", 0) + terms_found
-        metrics_local["abbreviations_found"] = (
-            metrics_local.get("abbreviations_found", 0) + terms_found
+        spans.sort(key=lambda span: (-(span[1] - span[0]), span[0]))
+
+        selected: List[Tuple[int, int]] = []
+        for start, end in spans:
+            if any(not (end <= s or start >= e) for s, e in selected):
+                continue
+            selected.append((start, end))
+
+        terms_found = len(selected)
+
+        metrics_local["terms_found"] = (
+            metrics_local.get("terms_found", 0) + terms_found
         )
 
         if cfg.abbreviations_as_tokens:
@@ -299,6 +257,31 @@ class TokenizationStage(BaseStage):
                 text = self._protect_pattern(
                     text, pattern, "ABBREV", registries, metrics_local, cfg
                 )
+
+        # --- Диагностика протечек: что защита пропустила ---
+        terms_leaked = 0
+        for pattern in self._get_term_patterns():
+            terms_leaked += len(pattern.findall(text))
+
+        formulas_leaked = len(DISPLAY_MATH_RE.findall(text)) + len(
+            INLINE_MATH_RE.findall(text)
+        )
+        numunit_leaked = len(NUMUNIT_RE.findall(text))
+
+        metrics_local["terms_leaked"] = (
+            metrics_local.get("terms_leaked", 0) + terms_leaked
+        )
+        metrics_local["formulas_leaked"] = (
+            metrics_local.get("formulas_leaked", 0) + formulas_leaked
+        )
+        metrics_local["numunit_leaked"] = (
+            metrics_local.get("numunit_leaked", 0) + numunit_leaked
+        )   
+        metrics_local["formulas_found"] = (
+            metrics_local.get("formulas_found", 0) + formulas_leaked
+        )
+
+        protected_text = text
 
         sentences = [
             sentence.strip()
@@ -316,6 +299,60 @@ class TokenizationStage(BaseStage):
             tokens.extend(sentence_tokens)
             recon_sentences.append(sentence_recon)
 
+        # --- Целостность: спец-сущности дошли до потока токенов ---
+        kind_counts: Dict[str, int] = {}
+        for token in tokens:
+            if SPECIAL_TOKEN_RE.fullmatch(token):
+                kind = token[1:-1].rsplit("_", 1)[0]
+                kind_counts[kind] = kind_counts.get(kind, 0) + 1
+
+        metrics_local["abbrev_intact"] = (
+            metrics_local.get("abbrev_intact", 0)
+            + kind_counts.get("ABBREV", 0)
+        )
+        metrics_local["numunit_intact"] = (
+            metrics_local.get("numunit_intact", 0)
+            + kind_counts.get("NUMUNIT", 0)
+        )
+        metrics_local["table_intact"] = (
+            metrics_local.get("table_intact", 0)
+            + kind_counts.get("TABLE", 0)
+        )
+
+        formula_intact = 0
+        formula_parsed = 0
+        formula_marker_fallback = 0
+
+        if cfg.formula_token_mode == "single":
+            # Все формулы — маркеры; целость = маркер дошёл в поток.
+            formula_intact = kind_counts.get("FORMULA", 0)
+        else:
+            for idx, entry in registries["FORMULA"].items():
+                marker = f"[FORMULA_{idx}]"
+                pieces = entry.get("tokens") if isinstance(entry, dict) else None
+
+                if pieces:
+                    formula_parsed += 1
+                    # Куски AST/LaTeX обязаны идти в потоке подряд, иначе потеря.
+                    if self._contains_contiguous(tokens, pieces):
+                        formula_intact += 1
+                else:
+                    # Парсер не смог → формула осталась маркером → цела (degraded).
+                    formula_marker_fallback += 1
+                    if marker in tokens:
+                        formula_intact += 1
+
+        metrics_local["formula_intact"] = (
+            metrics_local.get("formula_intact", 0) + formula_intact
+        )
+        metrics_local["formula_parsed"] = (
+            metrics_local.get("formula_parsed", 0) + formula_parsed
+        )
+        metrics_local["formula_marker_fallback"] = (
+            metrics_local.get("formula_marker_fallback", 0) + formula_marker_fallback
+        )
+
+        # --- Roundtrip: реконструкция из токенов == оригинал ---
         if cfg.mode != "word":
             reconstructed = " ".join(recon_sentences)
             expected = WHITESPACE_RE.sub(" ", chunk.get("text", "")).strip()
@@ -343,7 +380,21 @@ class TokenizationStage(BaseStage):
             },
         }
 
-        return chunk_out, metrics_local, registries
+        return chunk_out, metrics_local, registries, protected_text
+
+    @staticmethod
+    def _contains_contiguous(tokens: List[str], pieces: List[str]) -> bool:
+        if not pieces or len(pieces) > len(tokens):
+            return False
+        span = len(pieces)
+        for start in range(len(tokens) - span + 1):
+            if tokens[start : start + span] == pieces:
+                return True
+        return False
+
+    # ------------------------------------------------------------------
+    # Защита сущностей
+    # ------------------------------------------------------------------
 
     def _protect_pattern(
         self,
@@ -441,6 +492,10 @@ class TokenizationStage(BaseStage):
             return latex[2:-2]
         return latex[1:-1]
 
+    # ------------------------------------------------------------------
+    # Таблицы
+    # ------------------------------------------------------------------
+
     def _extract_tables(
         self,
         text: str,
@@ -483,7 +538,7 @@ class TokenizationStage(BaseStage):
 
                 if not body.endswith("|"):
                     last = body.rindex("|")
-                    suffix = body[last + 1:].strip()
+                    suffix = body[last + 1 :].strip()
                     body = body[: last + 1]
 
                 if prefix:
@@ -510,6 +565,10 @@ class TokenizationStage(BaseStage):
 
         return "\n".join(out)
 
+    # ------------------------------------------------------------------
+    # Токенизация сегментов
+    # ------------------------------------------------------------------
+
     def _tokenize_segment(
         self,
         segment: str,
@@ -522,7 +581,7 @@ class TokenizationStage(BaseStage):
 
         for match in SPECIAL_TOKEN_RE.finditer(segment):
             if match.start() > pos:
-                raw = segment[pos:match.start()]
+                raw = segment[pos : match.start()]
                 pieces, ids = self._tokenize_plain(raw, cfg)
                 tokens.extend(pieces)
                 recon_parts.append(self._decode_ids(ids) if ids else raw)
@@ -611,6 +670,10 @@ class TokenizationStage(BaseStage):
 
         return pieces, ids
 
+    # ------------------------------------------------------------------
+    # OOV
+    # ------------------------------------------------------------------
+
     def _compute_oov(
         self,
         text: str,
@@ -664,7 +727,10 @@ class TokenizationStage(BaseStage):
         file_metrics["oov_byte_fallback_words"] = byte_fallback
 
     def _get_encoder(self):
-        if TokenizationStage._encoder is None and not TokenizationStage._encoder_failed:
+        if (
+            TokenizationStage._encoder is None
+            and not TokenizationStage._encoder_failed
+        ):
             try:
                 TokenizationStage._encoder = tiktoken.get_encoding(
                     self.config.token_encoding
@@ -674,41 +740,98 @@ class TokenizationStage(BaseStage):
 
         return TokenizationStage._encoder
 
-    def finalize_metrics(self, metrics: MetricsCollector) -> None:
-        counters = metrics.counters
+    # ------------------------------------------------------------------
+    # Метрики
+    # ------------------------------------------------------------------
 
-        def ratio(num: int, den: int) -> Optional[float]:
-            return round(num / den, 4) if den else None
+    @staticmethod
+    def _ratio(num: float, den: float) -> Optional[float]:
+        return round(num / den, 4) if den else None
+
+    def _add_file_quality(
+        self,
+        fm: Dict[str, Any],
+        cfg: TokenizationConfig,
+    ) -> None:
+        fm["terms_preserved_ratio"] = self._ratio(
+            fm.get("abbrev_intact", 0), fm.get("terms_found", 0)
+        )
+        fm["formulas_correct_ratio"] = (
+            self._ratio(fm.get("formula_intact", 0), fm.get("formulas_found", 0))
+            if cfg.protect_formulas
+            else None
+        )
+        show_parse = cfg.formula_token_mode in ("ast", "latex_aware")
+        fm["formulas_parsed_ratio"] = (
+            self._ratio(fm.get("formula_parsed", 0), fm.get("formulas_found", 0))
+            if show_parse
+            else None
+        )
+        fm["formulas_marker_fallback_ratio"] = (
+            self._ratio(
+                fm.get("formula_marker_fallback", 0), fm.get("formulas_found", 0)
+            )
+            if show_parse
+            else None
+        )
+        fm["numunit_merged_ratio"] = (
+            self._ratio(fm.get("numunit_intact", 0), fm.get("numunit_found", 0))
+            if cfg.protect_numunit
+            else None
+        )
+        fm["abbreviations_correct_ratio"] = self._ratio(
+            fm.get("abbrev_intact", 0), fm.get("abbreviations_protected", 0)
+        )
+        fm["oov_rate"] = self._ratio(
+            fm.get("oov_byte_fallback_words", 0), fm.get("oov_unique_words", 0)
+        )
+        fm["roundtrip_ratio"] = self._ratio(
+            fm.get("roundtrip_ok", 0),
+            fm.get("roundtrip_ok", 0) + fm.get("roundtrip_failed", 0),
+        )
+
+    def finalize_metrics(self, metrics: MetricsCollector) -> None:
+        cfg: TokenizationConfig = self.config
+        counters = metrics.counters
+        ratio = self._ratio
 
         metrics.set_quality(
             "terms_preserved_ratio",
-            ratio(
-                counters.get("abbreviations_protected", 0),
-                counters.get("terms_found", 0),
-            ),
+            ratio(counters.get("abbrev_intact", 0), counters.get("terms_found", 0)),
         )
         metrics.set_quality(
             "formulas_correct_ratio",
+            ratio(counters.get("formula_intact", 0), counters.get("formulas_found", 0))
+            if cfg.protect_formulas
+            else None,
+        )
+        show_parse = cfg.formula_token_mode in ("ast", "latex_aware")
+        metrics.set_quality(
+            "formulas_parsed_ratio",
+            ratio(counters.get("formula_parsed", 0), counters.get("formulas_found", 0))
+            if show_parse
+            else None,
+        )
+        metrics.set_quality(
+            "formulas_marker_fallback_ratio",
             ratio(
-                counters.get("formulas_single_token", 0),
-                counters.get("formulas_protected", 0),
+                counters.get("formula_marker_fallback", 0),
+                counters.get("formulas_found", 0),
             )
-            if self.config.formula_token_mode == "single"
-            else ratio(
-                counters.get("formulas_protected", 0)
-                - counters.get("formulas_ast_fallback", 0),
-                counters.get("formulas_protected", 0),
-            ),
+            if show_parse
+            else None,
         )
         metrics.set_quality(
             "numunit_merged_ratio",
-            ratio(counters.get("numunit_merged", 0), counters.get("numunit_found", 0)),
+            ratio(counters.get("numunit_intact", 0), counters.get("numunit_found", 0))
+            if cfg.protect_numunit
+            else None,
         )
         metrics.set_quality(
             "abbreviations_correct_ratio",
             ratio(
+                counters.get("abbrev_intact", 0),
                 counters.get("abbreviations_protected", 0),
-                counters.get("abbreviations_found", 0),
             ),
         )
         metrics.set_quality(
@@ -719,11 +842,28 @@ class TokenizationStage(BaseStage):
             ),
         )
         metrics.set_quality(
+            "oov_fragmented_ratio",
+            ratio(
+                counters.get("oov_fragmented_words", 0),
+                counters.get("oov_unique_words", 0),
+            ),
+        )
+        metrics.set_quality(
             "roundtrip_ratio",
             ratio(
                 counters.get("roundtrip_ok", 0),
-                counters.get("roundtrip_ok", 0) + counters.get("roundtrip_failed", 0),
+                counters.get("roundtrip_ok", 0)
+                + counters.get("roundtrip_failed", 0),
             ),
+        )
+
+        metrics.set_gauge(
+            "leaked_entities",
+            {
+                "terms": counters.get("terms_leaked", 0),
+                "formulas": counters.get("formulas_leaked", 0),
+                "numunit": counters.get("numunit_leaked", 0),
+            },
         )
 
         metrics.meta["expected_quality_metrics"] = [
@@ -732,6 +872,7 @@ class TokenizationStage(BaseStage):
             "numunit_merged_ratio",
             "abbreviations_correct_ratio",
             "oov_rate",
+            "oov_fragmented_ratio",
             "roundtrip_ratio",
         ]
 
@@ -740,8 +881,9 @@ class TokenizationStage(BaseStage):
             "formulas_correct_ratio": "1.0",
             "numunit_merged_ratio": "1.0",
             "abbreviations_correct_ratio": "1.0",
-            "oov_rate": "monitor, high values -> extend domain vocab or fix encoding noise",
             "roundtrip_ratio": "1.0",
+            "oov_rate": "monitor: рост = шум кодировки или мусор в тексте",
+            "oov_fragmented_ratio": "monitor: рост = домену нужен свой словарь",
         }
 
         metrics.meta["libraries"] = [

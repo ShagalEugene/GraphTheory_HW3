@@ -1392,70 +1392,72 @@ class NormalizationStage(BaseStage):
         ]
 
     # ------------------------------------------------------------------
-# Вспомогательные методы для проверки корректности
-# ------------------------------------------------------------------
+    # Вспомогательные методы для проверки корректности
+    # ------------------------------------------------------------------
 
-def _normalize_for_compare(self, s: str) -> str:
-    """Нормализует строку для сравнения: пробелы, десятичные разделители."""
-    s = re.sub(r"\s+", " ", s.strip())
-    return s
+    def _normalize_for_compare(self, s: str) -> str:
+        """Нормализует строку для сравнения: пробелы, десятичные разделители."""
+        s = re.sub(r"\s+", " ", s.strip())
+        return s
 
-def _unit_strings_match(self, predicted: str, expected: str) -> bool:
-    """Сравнивает результат нормализации единицы с эталоном.
-    Приводит запятые и точки к единому формату перед сравнением."""
-    p = self._normalize_for_compare(predicted).replace(",", ".")
-    e = self._normalize_for_compare(expected).replace(",", ".")
-    return p == e
+    def _unit_strings_match(self, predicted: str, expected: str) -> bool:
+        """Сравнивает результат нормализации единицы с эталоном.
+        Приводит запятые и точки к единому формату перед сравнением."""
+        p = self._normalize_for_compare(predicted).replace(",", ".")
+        e = self._normalize_for_compare(expected).replace(",", ".")
+        return p == e
 
-def _find_token(self, token: str, text: str) -> bool:
-    """Ищет токен в тексте с учётом границ слов/цифр.
-    В отличие от простого `token in text`, не находит 'мм' внутри 'мм²'
-    и 'ТМ' внутри 'ТМКП'."""
-    if not token:
-        return False
-    pattern = re.compile(
-        rf"(?<![0-9A-Za-zА-Яа-яЁё]){re.escape(token)}(?![0-9A-Za-zА-Яа-яЁё])"
-    )
-    return bool(pattern.search(text))
+    def _find_token(self, token: str, text: str) -> bool:
+        """Ищет токен в тексте с учётом границ слов/цифр.
+        В отличие от простого `token in text`, не находит 'мм' внутри 'мм²'
+        и 'ТМ' внутри 'ТМКП'."""
+        if not token:
+            return False
+        pattern = re.compile(
+            rf"(?<![0-9A-Za-zА-Яа-яЁё]){re.escape(token)}(?![0-9A-Za-zА-Яа-яЁё])"
+        )
+        return bool(pattern.search(text))
 
-def _extract_first_number(self, s: str) -> Optional[float]:
-    """Извлекает первое числовое значение из строки."""
-    m = re.search(r"[-+]?\d+(?:[.,]\d+)?", s)
-    if m:
+    def _extract_first_number(self, s: str) -> Optional[float]:
+        """Извлекает первое числовое значение из строки."""
+        m = re.search(r"[-+]?\d+(?:[.,]\d+)?", s)
+        if m:
+            try:
+                return float(m.group(0).replace(",", "."))
+            except ValueError:
+                pass
+        return None
+
+    def _verify_unit_magnitude(self, raw: str, expected: str) -> bool:
+        """Проверяет числовую корректность конвертации единицы через Pint.
+        Например: '1220 мм' → '1.22 m' (число 1220 → 1.22)."""
+        registry = self._get_registry()
+        if registry is None:
+            return True  # реестр недоступен — пропускаем проверку
+
+        match = NUMUNIT_RE.fullmatch(raw.strip())
+        if match is None:
+            return True  # не число+единица — пропускаем
+
+        raw_value_str = match.group(1).replace(",", ".")
+        unit_key = match.group(2)
+        target = UNIT_VOCAB.get(unit_key)
+        if target is None:
+            return True  # единица неизвестна — пропускаем
+
         try:
-            return float(m.group(0).replace(",", "."))
-        except ValueError:
-            pass
-    return None
+            quantity = registry(f"{raw_value_str} {target}")
+            si = quantity.to_base_units()
+            si_value = float(si.magnitude)
+        except Exception:
+            return True  # ошибка конвертации — уже проверена выше
 
-def _verify_unit_magnitude(self, raw: str, expected: str) -> bool:
-    """Проверяет числовую корректность конвертации единицы через Pint.
-    Например: '1220 мм' → '1.22 m' (число 1220 → 1.22)."""
-    registry = self._get_registry()
-    if registry is None:
-        return True  # реестр недоступен — пропускаем проверку
+        expected_value = self._extract_first_number(expected)
+        if expected_value is None:
+            return True  # в эталоне нет числа — пропускаем
 
-    match = NUMUNIT_RE.fullmatch(raw.strip())
-    if match is None:
-        return True  # не число+единица — пропускаем
+        # Относительная погрешность < 1e-6
+        denom = max(abs(si_value), abs(expected_value), 1e-12)
+        return abs(si_value - expected_value) / denom < 1e-6
 
-    raw_value_str = match.group(1).replace(",", ".")
-    unit_key = match.group(2)
-    target = UNIT_VOCAB.get(unit_key)
-    if target is None:
-        return True  # единица неизвестна — пропускаем
-
-    try:
-        quantity = registry(f"{raw_value_str} {target}")
-        si = quantity.to_base_units()
-        si_value = float(si.magnitude)
-    except Exception:
-        return True  # ошибка конвертации — уже проверена выше
-
-    expected_value = self._extract_first_number(expected)
-    if expected_value is None:
-        return True  # в эталоне нет числа — пропускаем
-
-    # Относительная погрешность < 1e-6
-    denom = max(abs(si_value), abs(expected_value), 1e-12)
-    return abs(si_value - expected_value) / denom < 1e-6
+        

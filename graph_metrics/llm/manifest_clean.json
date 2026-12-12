@@ -1,0 +1,30 @@
+{
+ "tag": "clean",
+ "prompt_version": 2,
+ "ids": [
+  "clean:N6740ed138d88ff0a",
+  "clean:N8631ff59f1c981f1",
+  "clean:N2b9afdb2ac266e2e",
+  "clean:N0cf684977c52b983",
+  "clean:Nf6af843925207251",
+  "clean:Nd1f7a0080c07b97e",
+  "clean:Na2e20d13fef42324",
+  "clean:N888d892629f5a0d9",
+  "clean:N1105da045cb0e1dd",
+  "clean:Na8a839d01e6d22cb",
+  "clean:N2b6eebc306520dc9",
+  "clean:N4b42aa19a8213c06",
+  "clean:Nf33920bc177c1c1d",
+  "clean:N7eacc345e1ffb9bf",
+  "clean:N7e954f80c7dfb3e4",
+  "clean:Na661f5fbbf6cdfc6",
+  "clean:N0762b47e9f00e7ec",
+  "clean:N6ef656ba58193f4d",
+  "clean:Nd0727a73b9d556df",
+  "clean:N7813161b4018a6be"
+ ],
+ "files": [
+  "graph_metrics\\llm\\tasks_clean_01.json",
+  "graph_metrics\\llm\\tasks_clean_02.json"
+ ]
+}

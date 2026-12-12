@@ -1,0 +1,1845 @@
+{
+  "dirty": {
+    "total": 145,
+    "covered": 115,
+    "ratio": 0.7931,
+    "by_layer": {
+      "lexical_exact": 74,
+      "lexical_contained": 16,
+      "property_evidence": 15,
+      "edge_context": 5,
+      "structural_bfs": 5,
+      "described_only": 0,
+      "partial": 7,
+      "missing": 23
+    },
+    "ratio_lexical_only": 0.6207,
+    "connectivity_of_covered": 0.6603,
+    "uncovered_terms": [
+      "прямошовные трубы",
+      "хром",
+      "полигональный феррит",
+      "аустенизация",
+      "вакуумная дегазация",
+      "экспандирование",
+      "обжатие",
+      "термодеформационный режим",
+      "микротвёрдость",
+      "тепловложение",
+      "линия сплавления",
+      "сульфидные включения",
+      "центральная сегрегация",
+      "слоистое разрушение",
+      "флокены",
+      "волосовины",
+      "ударный изгиб по Шарпи",
+      "испытания падающим грузом",
+      "рентгенофазовый анализ",
+      "электронная микроскопия",
+      "просвечивающая электронная микроскопия",
+      "растровая электронная микроскопия",
+      "дилатометрия",
+      "термокинетическая диаграмма",
+      "API Spec 5L",
+      "РАО Газпром",
+      "ВНИИГАЗ",
+      "Харцызский трубный завод",
+      "ГОСТ 1497",
+      "ГОСТ 9454"
+    ],
+    "all_details": [
+      {
+        "term": "магистральный газопровод",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "магистральные_газопроводы"
+      },
+      {
+        "term": "газопроводные трубы большого диаметра",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "термомеханическая прокатка"
+      },
+      {
+        "term": "электросварные газопроводные трубы",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "термомеханическая прокатка"
+      },
+      {
+        "term": "прямошовные трубы",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "магистральный трубопровод",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "газопровод"
+      },
+      {
+        "term": "толстолистовой прокат",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "толстолистовой реверсивный стан 3600"
+      },
+      {
+        "term": "транспортировка газа",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "аварии при транспортировке газа"
+      },
+      {
+        "term": "рабочее давление газа",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "рабочее давление газа"
+      },
+      {
+        "term": "категория прочности К65",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "газопроводные трубы"
+      },
+      {
+        "term": "категория прочности К60",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "К60"
+      },
+      {
+        "term": "категория прочности X80",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "стали ферритно-бейнитного класса с пониженным содержанием углерода"
+      },
+      {
+        "term": "категория прочности X70",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "К60 (X70)"
+      },
+      {
+        "term": "сталь 05Г2МФБ",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "05Г2МФБ"
+      },
+      {
+        "term": "сталь 10Г2ФБ",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "сталь 10Г2ФБ"
+      },
+      {
+        "term": "низколегированная сталь",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "низколегированная сталь"
+      },
+      {
+        "term": "высокопрочная низколегированная сталь",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "C-Mn-Mo-Nb-V-сталь"
+      },
+      {
+        "term": "трубная сталь",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "молибденсодержащая низколегированная трубная сталь"
+      },
+      {
+        "term": "листовая сталь",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "листовая_сталь"
+      },
+      {
+        "term": "низкоуглеродистая сталь",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "низкоуглеродистая_сталь"
+      },
+      {
+        "term": "ниобий",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Nb"
+      },
+      {
+        "term": "ванадий",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "V"
+      },
+      {
+        "term": "титан",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Ti"
+      },
+      {
+        "term": "молибден",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Mo"
+      },
+      {
+        "term": "марганец",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Mn"
+      },
+      {
+        "term": "углерод",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "C"
+      },
+      {
+        "term": "сера",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "S"
+      },
+      {
+        "term": "фосфор",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "содержание фосфора"
+      },
+      {
+        "term": "водород",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "удаление диффузионно-подвижного водорода"
+      },
+      {
+        "term": "азот",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "N"
+      },
+      {
+        "term": "кремний",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Si"
+      },
+      {
+        "term": "алюминий",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Al"
+      },
+      {
+        "term": "медь",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Cu"
+      },
+      {
+        "term": "никель",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Ni"
+      },
+      {
+        "term": "хром",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "углеродный эквивалент",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "углеродный_эквивалент"
+      },
+      {
+        "term": "параметр трещиностойкости",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "PCM"
+      },
+      {
+        "term": "карбонитридная фаза",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "V"
+      },
+      {
+        "term": "карбонитриды ниобия",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "карбонитриды ниобия"
+      },
+      {
+        "term": "нитрид титана",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "нитрид титана"
+      },
+      {
+        "term": "карбид",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "нитрид ниобия"
+      },
+      {
+        "term": "цементит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "цементит"
+      },
+      {
+        "term": "микродобавки",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "мелкодисперсная структура"
+      },
+      {
+        "term": "микролегирование",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "комплексное микролегирование"
+      },
+      {
+        "term": "ферритно-бейнитная структура",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ферритно-бейнитная структура"
+      },
+      {
+        "term": "ферритно-перлитная структура",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ферритно-перлитная структура"
+      },
+      {
+        "term": "мартенситно-аустенитный участок",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "мартенситно-аустенитные участки"
+      },
+      {
+        "term": "аустенит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "аустенит"
+      },
+      {
+        "term": "феррит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "феррит"
+      },
+      {
+        "term": "бейнит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "бейнит"
+      },
+      {
+        "term": "мартенсит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "мартенсит"
+      },
+      {
+        "term": "перлит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "перлит"
+      },
+      {
+        "term": "цементит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "цементит"
+      },
+      {
+        "term": "рекристаллизация",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "рекристаллизация"
+      },
+      {
+        "term": "зерно аустенита",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "зерно аустенита"
+      },
+      {
+        "term": "зерно феррита",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ферритное зерно"
+      },
+      {
+        "term": "плотность дислокаций",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "структура с повышенной плотностью дислокаций"
+      },
+      {
+        "term": "субструктура",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "субструктура"
+      },
+      {
+        "term": "игольчатый феррит",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "бейнит"
+      },
+      {
+        "term": "верхний бейнит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "верхний_бейнит"
+      },
+      {
+        "term": "низкоуглеродистый бейнит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "низкоуглеродистый бейнит"
+      },
+      {
+        "term": "полигональный феррит",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "остаточный аустенит",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "превращение остаточного аустенита"
+      },
+      {
+        "term": "измельчение зерна",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "измельчение зерна"
+      },
+      {
+        "term": "γ→α превращение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "γ→α-превращение"
+      },
+      {
+        "term": "полиморфное превращение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "полиморфное γ+α-превращение"
+      },
+      {
+        "term": "термомеханическая контролируемая прокатка",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "термомеханическая контролируемая прокатка"
+      },
+      {
+        "term": "контролируемая прокатка",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "контролируемая прокатка"
+      },
+      {
+        "term": "ускоренное охлаждение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ускоренное охлаждение"
+      },
+      {
+        "term": "отпуск",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "отпуск"
+      },
+      {
+        "term": "предварительная прокатка",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "параметры предварительной прокатки"
+      },
+      {
+        "term": "окончательная прокатка",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "окончательная прокатка"
+      },
+      {
+        "term": "аустенизация",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "десульфурация",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "десульфурация"
+      },
+      {
+        "term": "вакуумная дегазация",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "трубный передел",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "трубный передел"
+      },
+      {
+        "term": "экспандирование",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "сляб",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "сегрегация химических элементов в осевой зоне слябов"
+      },
+      {
+        "term": "нагрев под прокатку",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "Низкотемпературная контролируемая прокатка"
+      },
+      {
+        "term": "стан 3600",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "толстолистовой реверсивный стан 3600"
+      },
+      {
+        "term": "деформация",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "деформация"
+      },
+      {
+        "term": "обжатие",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "температура окончания прокатки",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "температура окончания прокатки"
+      },
+      {
+        "term": "двухфазная область",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "двухфазная γ+α-область"
+      },
+      {
+        "term": "межкритический интервал",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "наклеп"
+      },
+      {
+        "term": "термодеформационный режим",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "замедленное охлаждение в стопе",
+        "status": "edge_context",
+        "layer": "edge",
+        "best_match": "замедленное охлаждение"
+      },
+      {
+        "term": "термодиффузионная обработка",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "термодиффузионная обработка проката"
+      },
+      {
+        "term": "предел текучести",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "предел текучести"
+      },
+      {
+        "term": "временное сопротивление",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "временное_сопротивление"
+      },
+      {
+        "term": "ударная вязкость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ударная вязкость"
+      },
+      {
+        "term": "хладостойкость",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "высокая хладостойкость"
+      },
+      {
+        "term": "сопротивление хрупкому разрушению",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "сопротивление хрупкому разрушению"
+      },
+      {
+        "term": "свариваемость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "свариваемость"
+      },
+      {
+        "term": "твёрдость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "твердость"
+      },
+      {
+        "term": "микротвёрдость",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "относительное удлинение",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "предел текучести"
+      },
+      {
+        "term": "физический предел текучести",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "физический предел текучести"
+      },
+      {
+        "term": "площадка текучести",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "площадка текучести"
+      },
+      {
+        "term": "деформационное упрочнение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "деформационное_упрочнение"
+      },
+      {
+        "term": "хрупкое разрушение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "хрупкое разрушение"
+      },
+      {
+        "term": "вязкое разрушение",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "протяженное_вязкое_разрушение"
+      },
+      {
+        "term": "эффект Баушингера",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "эффект Баушингера"
+      },
+      {
+        "term": "пластичность",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "пластичность"
+      },
+      {
+        "term": "околошовная зона",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "околошовная_зона"
+      },
+      {
+        "term": "зона термического влияния",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "околошовная_зона"
+      },
+      {
+        "term": "термический цикл сварки",
+        "status": "edge_context",
+        "layer": "edge",
+        "best_match": "газоэлектрическая сварка"
+      },
+      {
+        "term": "скорость охлаждения при сварке",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "температурный интервал скоростей охлаждения при сварке"
+      },
+      {
+        "term": "тепловложение",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "холодные трещины",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "холодные трещины"
+      },
+      {
+        "term": "горячие трещины",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "холодные трещины"
+      },
+      {
+        "term": "водородное охрупчивание",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "водородное охрупчивание"
+      },
+      {
+        "term": "сварное соединение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "сварное_соединение"
+      },
+      {
+        "term": "линия сплавления",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "автоматическая сварка под флюсом",
+        "status": "edge_context",
+        "layer": "edge",
+        "best_match": "газоэлектрическая сварка"
+      },
+      {
+        "term": "ручная дуговая сварка",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ручная дуговая сварка"
+      },
+      {
+        "term": "сегрегация",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "сегрегация фосфора"
+      },
+      {
+        "term": "сульфидные включения",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "неметаллические включения",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сульфиды"
+      },
+      {
+        "term": "расщепление",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "расщепления"
+      },
+      {
+        "term": "центральная сегрегация",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "осевые трещины",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "сегрегация химических элементов в осевой зоне слябов"
+      },
+      {
+        "term": "слоистое разрушение",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "водородное растрескивание",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "водородное растрескивание"
+      },
+      {
+        "term": "флокены",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "волосовины",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "испытания на растяжение",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "предел текучести"
+      },
+      {
+        "term": "ударный изгиб по Шарпи",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "испытания падающим грузом",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ИПГ",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "DWTT"
+      },
+      {
+        "term": "DWTT",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "DWTT"
+      },
+      {
+        "term": "металлографический анализ",
+        "status": "edge_context",
+        "layer": "edge",
+        "best_match": "металлографический метод"
+      },
+      {
+        "term": "рентгенофазовый анализ",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "электронная микроскопия",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "просвечивающая электронная микроскопия",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "растровая электронная микроскопия",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "дилатометрия",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "термокинетическая диаграмма",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "критическая твёрдость 350 HV",
+        "status": "edge_context",
+        "layer": "edge",
+        "best_match": "твердость"
+      },
+      {
+        "term": "API Spec 5L",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "РАО Газпром",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ВНИИГАЗ",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "МК Азовсталь",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "К65"
+      },
+      {
+        "term": "Харцызский трубный завод",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ГОСТ 1497",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ГОСТ 9454",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      }
+    ]
+  },
+  "clean": {
+    "total": 145,
+    "covered": 114,
+    "ratio": 0.7862,
+    "by_layer": {
+      "lexical_exact": 54,
+      "lexical_contained": 14,
+      "property_evidence": 44,
+      "edge_context": 0,
+      "structural_bfs": 2,
+      "described_only": 0,
+      "partial": 7,
+      "missing": 24
+    },
+    "ratio_lexical_only": 0.469,
+    "connectivity_of_covered": 0.4781,
+    "uncovered_terms": [
+      "рабочее давление газа",
+      "медь",
+      "углеродный эквивалент",
+      "параметр трещиностойкости",
+      "карбонитридная фаза",
+      "верхний бейнит",
+      "аустенизация",
+      "вакуумная дегазация",
+      "экспандирование",
+      "термодеформационный режим",
+      "замедленное охлаждение в стопе",
+      "физический предел текучести",
+      "вязкое разрушение",
+      "термический цикл сварки",
+      "скорость охлаждения при сварке",
+      "тепловложение",
+      "холодные трещины",
+      "линия сплавления",
+      "автоматическая сварка под флюсом",
+      "ручная дуговая сварка",
+      "сульфидные включения",
+      "центральная сегрегация",
+      "осевые трещины",
+      "флокены",
+      "волосовины",
+      "испытания падающим грузом",
+      "металлографический анализ",
+      "рентгенофазовый анализ",
+      "дилатометрия",
+      "ГОСТ 1497",
+      "ГОСТ 9454"
+    ],
+    "all_details": [
+      {
+        "term": "магистральный газопровод",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "C-Mn-Mo-Nb-V-сталь"
+      },
+      {
+        "term": "газопроводные трубы большого диаметра",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "05Г2МФБ"
+      },
+      {
+        "term": "электросварные газопроводные трубы",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "05Г2МФБ"
+      },
+      {
+        "term": "прямошовные трубы",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "ТТ 232-02-2003"
+      },
+      {
+        "term": "магистральный трубопровод",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "газопровод"
+      },
+      {
+        "term": "толстолистовой прокат",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "ТТ 232-02-2003"
+      },
+      {
+        "term": "транспортировка газа",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "газопровод"
+      },
+      {
+        "term": "рабочее давление газа",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "категория прочности К65",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь К65"
+      },
+      {
+        "term": "категория прочности К60",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь"
+      },
+      {
+        "term": "категория прочности X80",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь X80"
+      },
+      {
+        "term": "категория прочности X70",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь"
+      },
+      {
+        "term": "сталь 05Г2МФБ",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "05Г2МФБ"
+      },
+      {
+        "term": "сталь 10Г2ФБ",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "10Г2ФБ"
+      },
+      {
+        "term": "низколегированная сталь",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "05Г2МФБ"
+      },
+      {
+        "term": "высокопрочная низколегированная сталь",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "C-Mn-Mo-Nb-V-сталь"
+      },
+      {
+        "term": "трубная сталь",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "К65"
+      },
+      {
+        "term": "листовая сталь",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "листовая сталь"
+      },
+      {
+        "term": "низкоуглеродистая сталь",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "высокопрочная низкоуглеродистая сталь"
+      },
+      {
+        "term": "ниобий",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Nb"
+      },
+      {
+        "term": "ванадий",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "V"
+      },
+      {
+        "term": "титан",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Ti"
+      },
+      {
+        "term": "молибден",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Mo"
+      },
+      {
+        "term": "марганец",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "марганца"
+      },
+      {
+        "term": "углерод",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "C"
+      },
+      {
+        "term": "сера",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "сер"
+      },
+      {
+        "term": "фосфор",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "расщепление"
+      },
+      {
+        "term": "водород",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "содержание растворить газ водород"
+      },
+      {
+        "term": "азот",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "Ti"
+      },
+      {
+        "term": "кремний",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "серы"
+      },
+      {
+        "term": "алюминий",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "нитрид алюминия"
+      },
+      {
+        "term": "медь",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "никель",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Ni"
+      },
+      {
+        "term": "хром",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "легирование"
+      },
+      {
+        "term": "углеродный эквивалент",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "параметр трещиностойкости",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "карбонитридная фаза",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "карбонитриды ниобия",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "выделение карбонитрид ниобий"
+      },
+      {
+        "term": "нитрид титана",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "нитрид титана"
+      },
+      {
+        "term": "карбид",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "карбид"
+      },
+      {
+        "term": "цементит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "цементит"
+      },
+      {
+        "term": "микродобавки",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "Ti"
+      },
+      {
+        "term": "микролегирование",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "микролегирование"
+      },
+      {
+        "term": "ферритно-бейнитная структура",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ферритно-бейнитный структура"
+      },
+      {
+        "term": "ферритно-перлитная структура",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ферритно-перлитный структура"
+      },
+      {
+        "term": "мартенситно-аустенитный участок",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "мартенситно-аустенитный участок"
+      },
+      {
+        "term": "аустенит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "аустенит"
+      },
+      {
+        "term": "феррит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "феррит"
+      },
+      {
+        "term": "бейнит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "бейнит"
+      },
+      {
+        "term": "мартенсит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "мартенсит"
+      },
+      {
+        "term": "перлит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "перлит"
+      },
+      {
+        "term": "цементит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "цементит"
+      },
+      {
+        "term": "рекристаллизация",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "рекристаллизация"
+      },
+      {
+        "term": "зерно аустенита",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "зерно аустенита"
+      },
+      {
+        "term": "зерно феррита",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "зерно феррита"
+      },
+      {
+        "term": "плотность дислокаций",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "деформированный феррит"
+      },
+      {
+        "term": "субструктура",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "развитая субструктура"
+      },
+      {
+        "term": "игольчатый феррит",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "феррит"
+      },
+      {
+        "term": "верхний бейнит",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "низкоуглеродистый бейнит",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "низкоуглеродистый бейнит"
+      },
+      {
+        "term": "полигональный феррит",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "зерно феррита"
+      },
+      {
+        "term": "остаточный аустенит",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "аустенит"
+      },
+      {
+        "term": "измельчение зерна",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "скорость охлаждения"
+      },
+      {
+        "term": "γ→α превращение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "γ→α-превращение"
+      },
+      {
+        "term": "полиморфное превращение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "полиморфный_превращение"
+      },
+      {
+        "term": "термомеханическая контролируемая прокатка",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "термомеханический контролирующий прокатка"
+      },
+      {
+        "term": "контролируемая прокатка",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "термомеханический_контролируемый_прокатка"
+      },
+      {
+        "term": "ускоренное охлаждение",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "перлит"
+      },
+      {
+        "term": "отпуск",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "отпуск"
+      },
+      {
+        "term": "предварительная прокатка",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "предварительная прокатка"
+      },
+      {
+        "term": "окончательная прокатка",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "высокотемпературный контролировать прокатка"
+      },
+      {
+        "term": "аустенизация",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "десульфурация",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сер"
+      },
+      {
+        "term": "вакуумная дегазация",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "трубный передел",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "трубный передел"
+      },
+      {
+        "term": "экспандирование",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "сляб",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "аустенитизация"
+      },
+      {
+        "term": "нагрев под прокатку",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "аустенитизация"
+      },
+      {
+        "term": "стан 3600",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "толстолистовой реверсивный стан 3600 комбинат «Азовсталь»"
+      },
+      {
+        "term": "деформация",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "деформация"
+      },
+      {
+        "term": "обжатие",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "обжатие"
+      },
+      {
+        "term": "температура окончания прокатки",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь 05Г2МФБ"
+      },
+      {
+        "term": "двухфазная область",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "прокатка в двухфазный γ+α-область"
+      },
+      {
+        "term": "межкритический интервал",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь 05Г2МФБ"
+      },
+      {
+        "term": "термодеформационный режим",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "замедленное охлаждение в стопе",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "термодиффузионная обработка",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "термодиффузионный обработка прокат"
+      },
+      {
+        "term": "предел текучести",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "предел текучесть"
+      },
+      {
+        "term": "временное сопротивление",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "временное сопротивление"
+      },
+      {
+        "term": "ударная вязкость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ударная_вязкость"
+      },
+      {
+        "term": "хладостойкость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "хладостойкость"
+      },
+      {
+        "term": "сопротивление хрупкому разрушению",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "ударная_вязкость"
+      },
+      {
+        "term": "свариваемость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "свариваемость"
+      },
+      {
+        "term": "твёрдость",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "твердость"
+      },
+      {
+        "term": "микротвёрдость",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "пластичность"
+      },
+      {
+        "term": "относительное удлинение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "относительное удлинение"
+      },
+      {
+        "term": "физический предел текучести",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "площадка текучести",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "площадка текучесть"
+      },
+      {
+        "term": "деформационное упрочнение",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "ферритно-бейнитно-мартенситная сталь 05Г2МФБ"
+      },
+      {
+        "term": "хрупкое разрушение",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "хрупкий разрушение"
+      },
+      {
+        "term": "вязкое разрушение",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "эффект Баушингера",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "эффект Баушингер"
+      },
+      {
+        "term": "пластичность",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "пластичность"
+      },
+      {
+        "term": "околошовная зона",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "V"
+      },
+      {
+        "term": "зона термического влияния",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "микроструктура"
+      },
+      {
+        "term": "термический цикл сварки",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "скорость охлаждения при сварке",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "тепловложение",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "холодные трещины",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "горячие трещины",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "химический состав"
+      },
+      {
+        "term": "водородное охрупчивание",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "водородное охрупчивание"
+      },
+      {
+        "term": "сварное соединение",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "дефект сварного соединения"
+      },
+      {
+        "term": "линия сплавления",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "автоматическая сварка под флюсом",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ручная дуговая сварка",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "сегрегация",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "расщепление"
+      },
+      {
+        "term": "сульфидные включения",
+        "status": "partial",
+        "layer": "partial",
+        "best_match": null
+      },
+      {
+        "term": "неметаллические включения",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "Неметаллические_включения"
+      },
+      {
+        "term": "расщепление",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "расщепление"
+      },
+      {
+        "term": "центральная сегрегация",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "осевые трещины",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "слоистое разрушение",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "стойкость_против_слоистого_разрушения"
+      },
+      {
+        "term": "водородное растрескивание",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "бейнитно-мартенситная структура"
+      },
+      {
+        "term": "флокены",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "волосовины",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "испытания на растяжение",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "механический испытание растяжение"
+      },
+      {
+        "term": "ударный изгиб по Шарпи",
+        "status": "structural",
+        "layer": "bfs_window",
+        "best_match": "ударная вязкость"
+      },
+      {
+        "term": "испытания падающим грузом",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ИПГ",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ИПГ"
+      },
+      {
+        "term": "DWTT",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "ИПГ"
+      },
+      {
+        "term": "металлографический анализ",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "рентгенофазовый анализ",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "электронная микроскопия",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "электронная_микроскопия"
+      },
+      {
+        "term": "просвечивающая электронная микроскопия",
+        "status": "contained",
+        "layer": "lexical",
+        "best_match": "электронная_микроскопия"
+      },
+      {
+        "term": "растровая электронная микроскопия",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "сталь"
+      },
+      {
+        "term": "дилатометрия",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "термокинетическая диаграмма",
+        "status": "exact",
+        "layer": "lexical",
+        "best_match": "термокинетический_диаграмма"
+      },
+      {
+        "term": "критическая твёрдость 350 HV",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "твердость HV"
+      },
+      {
+        "term": "API Spec 5L",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "лист"
+      },
+      {
+        "term": "РАО Газпром",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "лист"
+      },
+      {
+        "term": "ВНИИГАЗ",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "лист"
+      },
+      {
+        "term": "МК Азовсталь",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "ТМКП"
+      },
+      {
+        "term": "Харцызский трубный завод",
+        "status": "evidence",
+        "layer": "property",
+        "best_match": "лист"
+      },
+      {
+        "term": "ГОСТ 1497",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      },
+      {
+        "term": "ГОСТ 9454",
+        "status": "missing",
+        "layer": "none",
+        "best_match": null
+      }
+    ]
+  }
+}

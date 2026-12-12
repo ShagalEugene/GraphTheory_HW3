@@ -1,0 +1,484 @@
+{
+  "parameters": {
+    "texts": [
+      "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\output\\normalization\\ganoshenko.md",
+      "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\output\\normalization\\vanadiy.md"
+    ],
+    "graph": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\output\\graph_building_default\\knowledge_graph.graphml",
+    "max_depth": 3,
+    "min_token_len": 1,
+    "lowercase": true,
+    "replace_yo": true,
+    "remove_pure_digits": true,
+    "use_default_stopwords": true,
+    "stopwords_file": null,
+    "include_attr_names": false,
+    "directed_traversal": false
+  },
+  "text": {
+    "unique_tokens": 2398,
+    "total_token_occurrences": 21836
+  },
+  "graph": {
+    "file": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\output\\graph_building_default\\knowledge_graph.graphml",
+    "nodes": 310,
+    "edges": 373,
+    "connected_components": 44,
+    "unique_node_tokens": 945,
+    "unique_edge_tokens": 11,
+    "unique_all_tokens": 956
+  },
+  "coverage_by_graph_parts": {
+    "nodes_only": {
+      "unique_text_tokens": 2398,
+      "total_token_occurrences": 21836,
+      "covered_unique_tokens": 296,
+      "missing_unique_tokens": 2102,
+      "unique_coverage": 0.123436,
+      "weighted_coverage": 0.426314
+    },
+    "edges_only": {
+      "unique_text_tokens": 2398,
+      "total_token_occurrences": 21836,
+      "covered_unique_tokens": 0,
+      "missing_unique_tokens": 2398,
+      "unique_coverage": 0.0,
+      "weighted_coverage": 0.0
+    },
+    "nodes_and_edges": {
+      "unique_text_tokens": 2398,
+      "total_token_occurrences": 21836,
+      "covered_unique_tokens": 296,
+      "missing_unique_tokens": 2102,
+      "unique_coverage": 0.123436,
+      "weighted_coverage": 0.426314
+    }
+  },
+  "seeded_bfs": {
+    "seeds_count": 310,
+    "visited_nodes": 310,
+    "visited_edges": 373,
+    "final": {
+      "depth": 0,
+      "frontier_nodes": 310,
+      "visited_nodes": 310,
+      "visited_edges": 0,
+      "covered_unique_tokens": 296,
+      "unique_coverage": 0.123436,
+      "weighted_coverage": 0.426314
+    },
+    "depth_curve": [
+      {
+        "depth": 0,
+        "frontier_nodes": 310,
+        "visited_nodes": 310,
+        "visited_edges": 0,
+        "covered_unique_tokens": 296,
+        "unique_coverage": 0.123436,
+        "weighted_coverage": 0.426314
+      }
+    ]
+  },
+  "top_missing_tokens": [
+    {
+      "token": "стать",
+      "frequency": 352
+    },
+    {
+      "token": "m",
+      "frequency": 222
+    },
+    {
+      "token": "лист",
+      "frequency": 204
+    },
+    {
+      "token": "рис",
+      "frequency": 145
+    },
+    {
+      "token": "до",
+      "frequency": 138
+    },
+    {
+      "token": "ниобий",
+      "frequency": 137
+    },
+    {
+      "token": "текучесть",
+      "frequency": 113
+    },
+    {
+      "token": "опытный",
+      "frequency": 102
+    },
+    {
+      "token": "труба",
+      "frequency": 100
+    },
+    {
+      "token": "контролировать",
+      "frequency": 92
+    },
+    {
+      "token": "аустенитный",
+      "frequency": 85
+    },
+    {
+      "token": "механический",
+      "frequency": 80
+    },
+    {
+      "token": "иметь",
+      "frequency": 80
+    },
+    {
+      "token": "высокий",
+      "frequency": 75
+    },
+    {
+      "token": "t",
+      "frequency": 72
+    },
+    {
+      "token": "являться",
+      "frequency": 65
+    },
+    {
+      "token": "количество",
+      "frequency": 64
+    },
+    {
+      "token": "показать",
+      "frequency": 61
+    },
+    {
+      "token": "наблюдаться",
+      "frequency": 59
+    },
+    {
+      "token": "ванадий",
+      "frequency": 56
+    },
+    {
+      "token": "диаметр",
+      "frequency": 54
+    },
+    {
+      "token": "испытание",
+      "frequency": 53
+    },
+    {
+      "token": "завершение",
+      "frequency": 52
+    },
+    {
+      "token": "sigma",
+      "frequency": 51
+    },
+    {
+      "token": "kg",
+      "frequency": 51
+    },
+    {
+      "token": "условие",
+      "frequency": 51
+    },
+    {
+      "token": "термомеханический",
+      "frequency": 50
+    },
+    {
+      "token": "исследование",
+      "frequency": 50
+    },
+    {
+      "token": "частица",
+      "frequency": 49
+    },
+    {
+      "token": "микролегировать",
+      "frequency": 49
+    },
+    {
+      "token": "h",
+      "frequency": 48
+    },
+    {
+      "token": "составлять",
+      "frequency": 48
+    },
+    {
+      "token": "предварительный",
+      "frequency": 48
+    },
+    {
+      "token": "мочь",
+      "frequency": 48
+    },
+    {
+      "token": "пластический",
+      "frequency": 46
+    },
+    {
+      "token": "text",
+      "frequency": 45
+    },
+    {
+      "token": "сравнение",
+      "frequency": 44
+    },
+    {
+      "token": "такой",
+      "frequency": 44
+    },
+    {
+      "token": "титан",
+      "frequency": 44
+    },
+    {
+      "token": "mathrm",
+      "frequency": 42
+    },
+    {
+      "token": "использовать",
+      "frequency": 42
+    },
+    {
+      "token": "растяжение",
+      "frequency": 41
+    },
+    {
+      "token": "работа",
+      "frequency": 40
+    },
+    {
+      "token": "больший",
+      "frequency": 39
+    },
+    {
+      "token": "требование",
+      "frequency": 38
+    },
+    {
+      "token": "сравнительный",
+      "frequency": 36
+    },
+    {
+      "token": "высокопрочный",
+      "frequency": 36
+    },
+    {
+      "token": "тот",
+      "frequency": 36
+    },
+    {
+      "token": "деформировать",
+      "frequency": 36
+    },
+    {
+      "token": "окончательный",
+      "frequency": 35
+    },
+    {
+      "token": "производство",
+      "frequency": 35
+    },
+    {
+      "token": "поэтому",
+      "frequency": 34
+    },
+    {
+      "token": "различный",
+      "frequency": 34
+    },
+    {
+      "token": "окончание",
+      "frequency": 34
+    },
+    {
+      "token": "хрупкий",
+      "frequency": 33
+    },
+    {
+      "token": "уровень",
+      "frequency": 33
+    },
+    {
+      "token": "низколегированный",
+      "frequency": 33
+    },
+    {
+      "token": "исследовать",
+      "frequency": 33
+    },
+    {
+      "token": "применение",
+      "frequency": 32
+    },
+    {
+      "token": "азовсталь",
+      "frequency": 32
+    },
+    {
+      "token": "малый",
+      "frequency": 32
+    },
+    {
+      "token": "образование",
+      "frequency": 32
+    },
+    {
+      "token": "повышенный",
+      "frequency": 32
+    },
+    {
+      "token": "околошовный",
+      "frequency": 32
+    },
+    {
+      "token": "значение",
+      "frequency": 31
+    },
+    {
+      "token": "ускоренный",
+      "frequency": 31
+    },
+    {
+      "token": "происходить",
+      "frequency": 31
+    },
+    {
+      "token": "дислокация",
+      "frequency": 31
+    },
+    {
+      "token": "образоваться",
+      "frequency": 30
+    },
+    {
+      "token": "мартенситный",
+      "frequency": 30
+    },
+    {
+      "token": "связать",
+      "frequency": 30
+    },
+    {
+      "token": "однако",
+      "frequency": 30
+    },
+    {
+      "token": "водород",
+      "frequency": 30
+    },
+    {
+      "token": "плавка",
+      "frequency": 30
+    },
+    {
+      "token": "дисперсионный",
+      "frequency": 29
+    },
+    {
+      "token": "обеспечивать",
+      "frequency": 29
+    },
+    {
+      "token": "низкий",
+      "frequency": 29
+    },
+    {
+      "token": "изучение",
+      "frequency": 29
+    },
+    {
+      "token": "эффективный",
+      "frequency": 29
+    },
+    {
+      "token": "основный",
+      "frequency": 28
+    },
+    {
+      "token": "изготовление",
+      "frequency": 28
+    },
+    {
+      "token": "b",
+      "frequency": 28
+    },
+    {
+      "token": "другой",
+      "frequency": 28
+    },
+    {
+      "token": "ферритный",
+      "frequency": 28
+    },
+    {
+      "token": "граница",
+      "frequency": 28
+    },
+    {
+      "token": "провести",
+      "frequency": 27
+    },
+    {
+      "token": "привести",
+      "frequency": 27
+    },
+    {
+      "token": "степень",
+      "frequency": 27
+    },
+    {
+      "token": "табла",
+      "frequency": 27
+    },
+    {
+      "token": "способствовать",
+      "frequency": 27
+    },
+    {
+      "token": "газопроводный",
+      "frequency": 26
+    },
+    {
+      "token": "горячий",
+      "frequency": 26
+    },
+    {
+      "token": "часть",
+      "frequency": 26
+    },
+    {
+      "token": "участок",
+      "frequency": 25
+    },
+    {
+      "token": "непрерывный",
+      "frequency": 25
+    },
+    {
+      "token": "воздействие",
+      "frequency": 25
+    },
+    {
+      "token": "горячедеформированный",
+      "frequency": 25
+    },
+    {
+      "token": "один",
+      "frequency": 25
+    },
+    {
+      "token": "случай",
+      "frequency": 24
+    },
+    {
+      "token": "получение",
+      "frequency": 24
+    }
+  ]
+}

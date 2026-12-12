@@ -1,0 +1,1094 @@
+{
+  "dirty": {
+    "tag": "dirty",
+    "graph_file": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\output\\graph_building_default\\knowledge_graph.graphml",
+    "graph_stats": {
+      "nodes": 310,
+      "edges": 373,
+      "components": 44,
+      "noisy_nodes": 6,
+      "clean_nodes": 304,
+      "avg_degree": 2.406,
+      "max_degree": 37,
+      "isolated": 0,
+      "leaves": 193,
+      "largest_component_share": 0.6677
+    },
+    "noise": {
+      "noisy_nodes": 6,
+      "breakdown": {
+        "too_short": 4,
+        "stopword": 2
+      },
+      "samples": {
+        "too_short": [
+          "V",
+          "C",
+          "S",
+          "N"
+        ],
+        "stopword": [
+          "температура",
+          "деформация"
+        ]
+      }
+    },
+    "coverage_levels": {
+      "labels": {
+        "unique_total": 1425,
+        "unique_covered": 126,
+        "unique_missing": 1299,
+        "unique_coverage": 0.088421,
+        "occurrences_total": 8175,
+        "occurrences_covered": 2714,
+        "weighted_coverage": 0.331988
+      },
+      "descriptions": {
+        "unique_total": 1425,
+        "unique_covered": 0,
+        "unique_missing": 1425,
+        "unique_coverage": 0.0,
+        "occurrences_total": 8175,
+        "occurrences_covered": 0,
+        "weighted_coverage": 0.0
+      },
+      "aliases": {
+        "unique_total": 1425,
+        "unique_covered": 37,
+        "unique_missing": 1388,
+        "unique_coverage": 0.025965,
+        "occurrences_total": 8175,
+        "occurrences_covered": 1271,
+        "weighted_coverage": 0.155474
+      },
+      "node_types": {
+        "unique_total": 1425,
+        "unique_covered": 7,
+        "unique_missing": 1418,
+        "unique_coverage": 0.004912,
+        "occurrences_total": 8175,
+        "occurrences_covered": 122,
+        "weighted_coverage": 0.014924
+      },
+      "relations": {
+        "unique_total": 1425,
+        "unique_covered": 0,
+        "unique_missing": 1425,
+        "unique_coverage": 0.0,
+        "occurrences_total": 8175,
+        "occurrences_covered": 0,
+        "weighted_coverage": 0.0
+      },
+      "ontology_no_evidence": {
+        "unique_total": 1425,
+        "unique_covered": 141,
+        "unique_missing": 1284,
+        "unique_coverage": 0.098947,
+        "occurrences_total": 8175,
+        "occurrences_covered": 2838,
+        "weighted_coverage": 0.347156
+      },
+      "evidence": {
+        "unique_total": 1425,
+        "unique_covered": 0,
+        "unique_missing": 1425,
+        "unique_coverage": 0.0,
+        "occurrences_total": 8175,
+        "occurrences_covered": 0,
+        "weighted_coverage": 0.0
+      },
+      "all_with_evidence": {
+        "unique_total": 1425,
+        "unique_covered": 141,
+        "unique_missing": 1284,
+        "unique_coverage": 0.098947,
+        "occurrences_total": 8175,
+        "occurrences_covered": 2838,
+        "weighted_coverage": 0.347156
+      }
+    },
+    "seeded_bfs": {
+      "seeds": 274,
+      "visited_nodes": 310,
+      "visited_edges": 373,
+      "final": {
+        "depth": 3,
+        "frontier": 0,
+        "visited_nodes": 310,
+        "visited_edges": 373,
+        "covered_unique": 141,
+        "unique_coverage": 0.098947,
+        "weighted_coverage": 0.347156
+      },
+      "depth_curve": [
+        {
+          "depth": 0,
+          "frontier": 274,
+          "visited_nodes": 274,
+          "visited_edges": 0,
+          "covered_unique": 141,
+          "unique_coverage": 0.098947,
+          "weighted_coverage": 0.347156
+        },
+        {
+          "depth": 1,
+          "frontier": 34,
+          "visited_nodes": 308,
+          "visited_edges": 367,
+          "covered_unique": 141,
+          "unique_coverage": 0.098947,
+          "weighted_coverage": 0.347156
+        },
+        {
+          "depth": 2,
+          "frontier": 2,
+          "visited_nodes": 310,
+          "visited_edges": 373,
+          "covered_unique": 141,
+          "unique_coverage": 0.098947,
+          "weighted_coverage": 0.347156
+        },
+        {
+          "depth": 3,
+          "frontier": 0,
+          "visited_nodes": 310,
+          "visited_edges": 373,
+          "covered_unique": 141,
+          "unique_coverage": 0.098947,
+          "weighted_coverage": 0.347156
+        }
+      ]
+    },
+    "sentence_coverage": {
+      "sentences_total": 761,
+      "sentences_with_entity": 681,
+      "sentence_coverage": 0.894875
+    },
+    "domain_coverage": {
+      "total": 0,
+      "note": "no_domain_terms"
+    },
+    "top_missing_tokens": [
+      {
+        "token": "стать",
+        "freq": 228
+      },
+      {
+        "token": "лист",
+        "freq": 133
+      },
+      {
+        "token": "m",
+        "freq": 116
+      },
+      {
+        "token": "текучесть",
+        "freq": 94
+      },
+      {
+        "token": "ниобий",
+        "freq": 85
+      },
+      {
+        "token": "труба",
+        "freq": 75
+      },
+      {
+        "token": "контролировать",
+        "freq": 63
+      },
+      {
+        "token": "механический",
+        "freq": 50
+      },
+      {
+        "token": "s",
+        "freq": 50
+      },
+      {
+        "token": "опытный",
+        "freq": 48
+      },
+      {
+        "token": "категория",
+        "freq": 46
+      },
+      {
+        "token": "углерод",
+        "freq": 43
+      },
+      {
+        "token": "kg",
+        "freq": 39
+      },
+      {
+        "token": "диаметр",
+        "freq": 35
+      },
+      {
+        "token": "термомеханический",
+        "freq": 34
+      },
+      {
+        "token": "микролегировать",
+        "freq": 32
+      },
+      {
+        "token": "растяжение",
+        "freq": 32
+      },
+      {
+        "token": "аустенитный",
+        "freq": 31
+      },
+      {
+        "token": "ванадий",
+        "freq": 30
+      },
+      {
+        "token": "околошовный",
+        "freq": 30
+      },
+      {
+        "token": "пластический",
+        "freq": 29
+      },
+      {
+        "token": "сравнительный",
+        "freq": 28
+      },
+      {
+        "token": "приводить",
+        "freq": 27
+      },
+      {
+        "token": "трубопровод",
+        "freq": 25
+      },
+      {
+        "token": "частица",
+        "freq": 25
+      },
+      {
+        "token": "структурный",
+        "freq": 24
+      },
+      {
+        "token": "ускоренный",
+        "freq": 23
+      },
+      {
+        "token": "больший",
+        "freq": 23
+      },
+      {
+        "token": "хрупкий",
+        "freq": 22
+      },
+      {
+        "token": "сравнение",
+        "freq": 22
+      },
+      {
+        "token": "изготовление",
+        "freq": 21
+      },
+      {
+        "token": "мочь",
+        "freq": 21
+      },
+      {
+        "token": "тот",
+        "freq": 21
+      },
+      {
+        "token": "рабочий",
+        "freq": 20
+      },
+      {
+        "token": "д",
+        "freq": 20
+      },
+      {
+        "token": "высокопрочный",
+        "freq": 20
+      },
+      {
+        "token": "производство",
+        "freq": 20
+      },
+      {
+        "token": "основный",
+        "freq": 19
+      },
+      {
+        "token": "трещина",
+        "freq": 19
+      },
+      {
+        "token": "табла",
+        "freq": 19
+      },
+      {
+        "token": "молибден",
+        "freq": 18
+      },
+      {
+        "token": "низколегированный",
+        "freq": 18
+      },
+      {
+        "token": "азовсталь",
+        "freq": 17
+      },
+      {
+        "token": "газопроводный",
+        "freq": 17
+      },
+      {
+        "token": "дисперсионный",
+        "freq": 17
+      },
+      {
+        "token": "механизм",
+        "freq": 17
+      },
+      {
+        "token": "завершение",
+        "freq": 17
+      },
+      {
+        "token": "другой",
+        "freq": 16
+      },
+      {
+        "token": "современный",
+        "freq": 16
+      },
+      {
+        "token": "дополнительный",
+        "freq": 16
+      },
+      {
+        "token": "различный",
+        "freq": 16
+      },
+      {
+        "token": "обеспечивать",
+        "freq": 16
+      },
+      {
+        "token": "технология",
+        "freq": 16
+      },
+      {
+        "token": "привести",
+        "freq": 16
+      },
+      {
+        "token": "связать",
+        "freq": 16
+      },
+      {
+        "token": "способствовать",
+        "freq": 16
+      },
+      {
+        "token": "окончательный",
+        "freq": 15
+      },
+      {
+        "token": "ма",
+        "freq": 15
+      },
+      {
+        "token": "г",
+        "freq": 15
+      },
+      {
+        "token": "возможность",
+        "freq": 14
+      },
+      {
+        "token": "поведение",
+        "freq": 14
+      },
+      {
+        "token": "счет",
+        "freq": 14
+      },
+      {
+        "token": "образоваться",
+        "freq": 14
+      },
+      {
+        "token": "выраженный",
+        "freq": 14
+      },
+      {
+        "token": "повышенный",
+        "freq": 14
+      },
+      {
+        "token": "наличие",
+        "freq": 14
+      },
+      {
+        "token": "дислокация",
+        "freq": 14
+      },
+      {
+        "token": "титан",
+        "freq": 14
+      },
+      {
+        "token": "последующий",
+        "freq": 13
+      },
+      {
+        "token": "достаточно",
+        "freq": 13
+      },
+      {
+        "token": "мартенситный",
+        "freq": 13
+      },
+      {
+        "token": "соответствовать",
+        "freq": 13
+      },
+      {
+        "token": "высокотемпературный",
+        "freq": 13
+      },
+      {
+        "token": "практически",
+        "freq": 13
+      },
+      {
+        "token": "видно",
+        "freq": 13
+      },
+      {
+        "token": "оказывать",
+        "freq": 13
+      },
+      {
+        "token": "эффективный",
+        "freq": 13
+      },
+      {
+        "token": "требовать",
+        "freq": 12
+      },
+      {
+        "token": "мк",
+        "freq": 12
+      },
+      {
+        "token": "оао",
+        "freq": 12
+      }
+    ]
+  },
+  "clean": {
+    "tag": "clean",
+    "graph_file": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\output\\graph_building\\knowledge_graph.graphml",
+    "graph_stats": {
+      "nodes": 259,
+      "edges": 325,
+      "components": 30,
+      "noisy_nodes": 4,
+      "clean_nodes": 255,
+      "avg_degree": 2.51,
+      "max_degree": 33,
+      "isolated": 0,
+      "leaves": 143,
+      "largest_component_share": 0.668
+    },
+    "noise": {
+      "noisy_nodes": 4,
+      "breakdown": {
+        "too_short": 2,
+        "stopword": 2
+      },
+      "samples": {
+        "too_short": [
+          "C",
+          "V"
+        ],
+        "stopword": [
+          "температура",
+          "деформация"
+        ]
+      }
+    },
+    "coverage_levels": {
+      "labels": {
+        "unique_total": 1425,
+        "unique_covered": 156,
+        "unique_missing": 1269,
+        "unique_coverage": 0.109474,
+        "occurrences_total": 8175,
+        "occurrences_covered": 3752,
+        "weighted_coverage": 0.45896
+      },
+      "descriptions": {
+        "unique_total": 1425,
+        "unique_covered": 0,
+        "unique_missing": 1425,
+        "unique_coverage": 0.0,
+        "occurrences_total": 8175,
+        "occurrences_covered": 0,
+        "weighted_coverage": 0.0
+      },
+      "aliases": {
+        "unique_total": 1425,
+        "unique_covered": 75,
+        "unique_missing": 1350,
+        "unique_coverage": 0.052632,
+        "occurrences_total": 8175,
+        "occurrences_covered": 2038,
+        "weighted_coverage": 0.249297
+      },
+      "node_types": {
+        "unique_total": 1425,
+        "unique_covered": 7,
+        "unique_missing": 1418,
+        "unique_coverage": 0.004912,
+        "occurrences_total": 8175,
+        "occurrences_covered": 122,
+        "weighted_coverage": 0.014924
+      },
+      "relations": {
+        "unique_total": 1425,
+        "unique_covered": 0,
+        "unique_missing": 1425,
+        "unique_coverage": 0.0,
+        "occurrences_total": 8175,
+        "occurrences_covered": 0,
+        "weighted_coverage": 0.0
+      },
+      "ontology_no_evidence": {
+        "unique_total": 1425,
+        "unique_covered": 190,
+        "unique_missing": 1235,
+        "unique_coverage": 0.133333,
+        "occurrences_total": 8175,
+        "occurrences_covered": 4236,
+        "weighted_coverage": 0.518165
+      },
+      "evidence": {
+        "unique_total": 1425,
+        "unique_covered": 0,
+        "unique_missing": 1425,
+        "unique_coverage": 0.0,
+        "occurrences_total": 8175,
+        "occurrences_covered": 0,
+        "weighted_coverage": 0.0
+      },
+      "all_with_evidence": {
+        "unique_total": 1425,
+        "unique_covered": 190,
+        "unique_missing": 1235,
+        "unique_coverage": 0.133333,
+        "occurrences_total": 8175,
+        "occurrences_covered": 4236,
+        "weighted_coverage": 0.518165
+      }
+    },
+    "seeded_bfs": {
+      "seeds": 235,
+      "visited_nodes": 257,
+      "visited_edges": 324,
+      "final": {
+        "depth": 3,
+        "frontier": 0,
+        "visited_nodes": 257,
+        "visited_edges": 324,
+        "covered_unique": 190,
+        "unique_coverage": 0.133333,
+        "weighted_coverage": 0.518165
+      },
+      "depth_curve": [
+        {
+          "depth": 0,
+          "frontier": 235,
+          "visited_nodes": 235,
+          "visited_edges": 0,
+          "covered_unique": 190,
+          "unique_coverage": 0.133333,
+          "weighted_coverage": 0.518165
+        },
+        {
+          "depth": 1,
+          "frontier": 21,
+          "visited_nodes": 256,
+          "visited_edges": 322,
+          "covered_unique": 190,
+          "unique_coverage": 0.133333,
+          "weighted_coverage": 0.518165
+        },
+        {
+          "depth": 2,
+          "frontier": 1,
+          "visited_nodes": 257,
+          "visited_edges": 324,
+          "covered_unique": 190,
+          "unique_coverage": 0.133333,
+          "weighted_coverage": 0.518165
+        },
+        {
+          "depth": 3,
+          "frontier": 0,
+          "visited_nodes": 257,
+          "visited_edges": 324,
+          "covered_unique": 190,
+          "unique_coverage": 0.133333,
+          "weighted_coverage": 0.518165
+        }
+      ]
+    },
+    "sentence_coverage": {
+      "sentences_total": 761,
+      "sentences_with_entity": 706,
+      "sentence_coverage": 0.927727
+    },
+    "domain_coverage": {
+      "total": 0,
+      "note": "no_domain_terms"
+    },
+    "top_missing_tokens": [
+      {
+        "token": "категория",
+        "freq": 46
+      },
+      {
+        "token": "углерод",
+        "freq": 43
+      },
+      {
+        "token": "kg",
+        "freq": 39
+      },
+      {
+        "token": "ванадий",
+        "freq": 30
+      },
+      {
+        "token": "околошовный",
+        "freq": 30
+      },
+      {
+        "token": "сварка",
+        "freq": 29
+      },
+      {
+        "token": "приводить",
+        "freq": 27
+      },
+      {
+        "token": "частица",
+        "freq": 25
+      },
+      {
+        "token": "структурный",
+        "freq": 24
+      },
+      {
+        "token": "фаза",
+        "freq": 23
+      },
+      {
+        "token": "ускоренный",
+        "freq": 23
+      },
+      {
+        "token": "больший",
+        "freq": 23
+      },
+      {
+        "token": "сравнение",
+        "freq": 22
+      },
+      {
+        "token": "изготовление",
+        "freq": 21
+      },
+      {
+        "token": "мочь",
+        "freq": 21
+      },
+      {
+        "token": "тот",
+        "freq": 21
+      },
+      {
+        "token": "рабочий",
+        "freq": 20
+      },
+      {
+        "token": "д",
+        "freq": 20
+      },
+      {
+        "token": "высокопрочный",
+        "freq": 20
+      },
+      {
+        "token": "производство",
+        "freq": 20
+      },
+      {
+        "token": "основный",
+        "freq": 19
+      },
+      {
+        "token": "трещина",
+        "freq": 19
+      },
+      {
+        "token": "табла",
+        "freq": 19
+      },
+      {
+        "token": "газопроводный",
+        "freq": 17
+      },
+      {
+        "token": "дисперсионный",
+        "freq": 17
+      },
+      {
+        "token": "механизм",
+        "freq": 17
+      },
+      {
+        "token": "завершение",
+        "freq": 17
+      },
+      {
+        "token": "другой",
+        "freq": 16
+      },
+      {
+        "token": "современный",
+        "freq": 16
+      },
+      {
+        "token": "обеспечивать",
+        "freq": 16
+      },
+      {
+        "token": "технология",
+        "freq": 16
+      },
+      {
+        "token": "привести",
+        "freq": 16
+      },
+      {
+        "token": "связать",
+        "freq": 16
+      },
+      {
+        "token": "способствовать",
+        "freq": 16
+      },
+      {
+        "token": "магистральный",
+        "freq": 15
+      },
+      {
+        "token": "излом",
+        "freq": 15
+      },
+      {
+        "token": "окончательный",
+        "freq": 15
+      },
+      {
+        "token": "возможность",
+        "freq": 14
+      },
+      {
+        "token": "поведение",
+        "freq": 14
+      },
+      {
+        "token": "счет",
+        "freq": 14
+      },
+      {
+        "token": "образоваться",
+        "freq": 14
+      },
+      {
+        "token": "выраженный",
+        "freq": 14
+      },
+      {
+        "token": "повышенный",
+        "freq": 14
+      },
+      {
+        "token": "наличие",
+        "freq": 14
+      },
+      {
+        "token": "последующий",
+        "freq": 13
+      },
+      {
+        "token": "достаточно",
+        "freq": 13
+      },
+      {
+        "token": "соответствовать",
+        "freq": 13
+      },
+      {
+        "token": "практически",
+        "freq": 13
+      },
+      {
+        "token": "видно",
+        "freq": 13
+      },
+      {
+        "token": "оказывать",
+        "freq": 13
+      },
+      {
+        "token": "эффективный",
+        "freq": 13
+      },
+      {
+        "token": "требовать",
+        "freq": 12
+      },
+      {
+        "token": "мк",
+        "freq": 12
+      },
+      {
+        "token": "оао",
+        "freq": 12
+      },
+      {
+        "token": "место",
+        "freq": 12
+      },
+      {
+        "token": "отсутствие",
+        "freq": 12
+      },
+      {
+        "token": "изучение",
+        "freq": 12
+      },
+      {
+        "token": "происходить",
+        "freq": 12
+      },
+      {
+        "token": "ферритный",
+        "freq": 12
+      },
+      {
+        "token": "холодный",
+        "freq": 12
+      },
+      {
+        "token": "значительно",
+        "freq": 11
+      },
+      {
+        "token": "добавка",
+        "freq": 11
+      },
+      {
+        "token": "физический",
+        "freq": 11
+      },
+      {
+        "token": "комплекс",
+        "freq": 11
+      },
+      {
+        "token": "наиболее",
+        "freq": 11
+      },
+      {
+        "token": "возрастать",
+        "freq": 10
+      },
+      {
+        "token": "применять",
+        "freq": 10
+      },
+      {
+        "token": "новый",
+        "freq": 10
+      },
+      {
+        "token": "должный",
+        "freq": 10
+      },
+      {
+        "token": "электросварной",
+        "freq": 10
+      },
+      {
+        "token": "температурный",
+        "freq": 10
+      },
+      {
+        "token": "характеризоваться",
+        "freq": 10
+      },
+      {
+        "token": "появление",
+        "freq": 10
+      },
+      {
+        "token": "протяженность",
+        "freq": 10
+      },
+      {
+        "token": "склонность",
+        "freq": 10
+      },
+      {
+        "token": "е",
+        "freq": 10
+      },
+      {
+        "token": "t",
+        "freq": 10
+      },
+      {
+        "token": "небольшой",
+        "freq": 10
+      },
+      {
+        "token": "основное",
+        "freq": 10
+      },
+      {
+        "token": "мо",
+        "freq": 10
+      }
+    ]
+  },
+  "delta": {
+    "coverage_levels.aliases.occurrences_covered": 767,
+    "coverage_levels.aliases.occurrences_total": 0,
+    "coverage_levels.aliases.unique_coverage": 0.026667,
+    "coverage_levels.aliases.unique_covered": 38,
+    "coverage_levels.aliases.unique_missing": -38,
+    "coverage_levels.aliases.unique_total": 0,
+    "coverage_levels.aliases.weighted_coverage": 0.093823,
+    "coverage_levels.all_with_evidence.occurrences_covered": 1398,
+    "coverage_levels.all_with_evidence.occurrences_total": 0,
+    "coverage_levels.all_with_evidence.unique_coverage": 0.034386,
+    "coverage_levels.all_with_evidence.unique_covered": 49,
+    "coverage_levels.all_with_evidence.unique_missing": -49,
+    "coverage_levels.all_with_evidence.unique_total": 0,
+    "coverage_levels.all_with_evidence.weighted_coverage": 0.171009,
+    "coverage_levels.descriptions.occurrences_covered": 0,
+    "coverage_levels.descriptions.occurrences_total": 0,
+    "coverage_levels.descriptions.unique_coverage": 0.0,
+    "coverage_levels.descriptions.unique_covered": 0,
+    "coverage_levels.descriptions.unique_missing": 0,
+    "coverage_levels.descriptions.unique_total": 0,
+    "coverage_levels.descriptions.weighted_coverage": 0.0,
+    "coverage_levels.evidence.occurrences_covered": 0,
+    "coverage_levels.evidence.occurrences_total": 0,
+    "coverage_levels.evidence.unique_coverage": 0.0,
+    "coverage_levels.evidence.unique_covered": 0,
+    "coverage_levels.evidence.unique_missing": 0,
+    "coverage_levels.evidence.unique_total": 0,
+    "coverage_levels.evidence.weighted_coverage": 0.0,
+    "coverage_levels.labels.occurrences_covered": 1038,
+    "coverage_levels.labels.occurrences_total": 0,
+    "coverage_levels.labels.unique_coverage": 0.021053,
+    "coverage_levels.labels.unique_covered": 30,
+    "coverage_levels.labels.unique_missing": -30,
+    "coverage_levels.labels.unique_total": 0,
+    "coverage_levels.labels.weighted_coverage": 0.126972,
+    "coverage_levels.node_types.occurrences_covered": 0,
+    "coverage_levels.node_types.occurrences_total": 0,
+    "coverage_levels.node_types.unique_coverage": 0.0,
+    "coverage_levels.node_types.unique_covered": 0,
+    "coverage_levels.node_types.unique_missing": 0,
+    "coverage_levels.node_types.unique_total": 0,
+    "coverage_levels.node_types.weighted_coverage": 0.0,
+    "coverage_levels.ontology_no_evidence.occurrences_covered": 1398,
+    "coverage_levels.ontology_no_evidence.occurrences_total": 0,
+    "coverage_levels.ontology_no_evidence.unique_coverage": 0.034386,
+    "coverage_levels.ontology_no_evidence.unique_covered": 49,
+    "coverage_levels.ontology_no_evidence.unique_missing": -49,
+    "coverage_levels.ontology_no_evidence.unique_total": 0,
+    "coverage_levels.ontology_no_evidence.weighted_coverage": 0.171009,
+    "coverage_levels.relations.occurrences_covered": 0,
+    "coverage_levels.relations.occurrences_total": 0,
+    "coverage_levels.relations.unique_coverage": 0.0,
+    "coverage_levels.relations.unique_covered": 0,
+    "coverage_levels.relations.unique_missing": 0,
+    "coverage_levels.relations.unique_total": 0,
+    "coverage_levels.relations.weighted_coverage": 0.0,
+    "domain_coverage.total": 0,
+    "graph_stats.avg_degree": 0.104,
+    "graph_stats.clean_nodes": -49,
+    "graph_stats.components": -14,
+    "graph_stats.edges": -48,
+    "graph_stats.isolated": 0,
+    "graph_stats.largest_component_share": 0.0003,
+    "graph_stats.leaves": -50,
+    "graph_stats.max_degree": -4,
+    "graph_stats.nodes": -51,
+    "graph_stats.noisy_nodes": -2,
+    "noise.breakdown.stopword": 0,
+    "noise.breakdown.too_short": -2,
+    "noise.noisy_nodes": -2,
+    "seeded_bfs.final.covered_unique": 49,
+    "seeded_bfs.final.depth": 0,
+    "seeded_bfs.final.frontier": 0,
+    "seeded_bfs.final.unique_coverage": 0.034386,
+    "seeded_bfs.final.visited_edges": -49,
+    "seeded_bfs.final.visited_nodes": -53,
+    "seeded_bfs.final.weighted_coverage": 0.171009,
+    "seeded_bfs.seeds": -39,
+    "seeded_bfs.visited_edges": -49,
+    "seeded_bfs.visited_nodes": -53,
+    "sentence_coverage.sentence_coverage": 0.032852,
+    "sentence_coverage.sentences_total": 0,
+    "sentence_coverage.sentences_with_entity": 25
+  },
+  "meta": {
+    "text_files": [
+      "output/normalization/ganoshenko.md",
+      "output/normalization/vanadiy.md"
+    ],
+    "unique_tokens": 1425,
+    "total_occurrences": 8175,
+    "config": {
+      "bfs_max_depth": 3,
+      "bfs_max_width": 50,
+      "min_token_len": 1,
+      "lowercase": true,
+      "replace_yo": true,
+      "remove_pure_digits": true,
+      "count_labels": true,
+      "count_descriptions": false,
+      "count_aliases": true,
+      "count_node_type": true,
+      "count_relations": true,
+      "count_evidence": false,
+      "strip_formulas": true,
+      "strip_tables": true,
+      "strip_markdown": true
+    }
+  }
+}

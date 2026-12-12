@@ -1,22 +1,9 @@
 {
   "stage": "graph_building_default",
-  "generated_at": "2026-10-06T16:15:51.459376+00:00",
+  "generated_at": "2026-10-06T16:42:36.502990+00:00",
   "meta": {},
   "counters": {
-    "llm_entities_returned": 1494,
-    "llm_relations_returned": 1103,
-    "entities_registered": 1411,
-    "dropped_invalid_entity": 83,
-    "relations_added": 387,
-    "chunks_processed": 248,
-    "dropped_long_quote": 86,
-    "dropped_unresolved_target": 40,
-    "dropped_unresolved_source": 221,
-    "dropped_unsupported_quote": 325,
-    "dropped_duplicate_relation": 42,
-    "relations_updated": 4,
-    "files_processed": 2,
-    "dropped_missing_quote": 2
+    "failed_files": 2
   },
   "gauges": {
     "config": {
@@ -33,11 +20,9 @@
       "llm_repetition_penalty": 1.0,
       "prompt_dir": "configs",
       "extract_prompt_file": "extract.txt",
-      "prompt_file": "C:\\Users\\User\\Desktop\\projects\\GraphTheory_HW3\\configs\\extract.txt",
+      "prompt_file": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\configs\\extract.txt",
       "output_filename": "knowledge_graph",
       "output_suffix": ".graphml",
-      "chunk_size_chars": 1400,
-      "chunk_overlap_chars": 200,
       "entity_types": [
         "МАТЕРИАЛ",
         "ХИМИЧЕСКИЙ_ЭЛЕМЕНТ",
@@ -124,31 +109,10 @@
       "reject_english_labels": true
     },
     "input_files": 2,
-    "total_nodes": 571,
-    "total_edges": 373,
-    "nodes_by_type": {
-      "ИЗДЕЛИЕ": 44,
-      "МАТЕРИАЛ": 51,
-      "ПАРАМЕТР": 106,
-      "СВОЙСТВО": 59,
-      "МИКРОСТРУКТУРА": 108,
-      "СОЕДИНЕНИЕ": 46,
-      "ХИМИЧЕСКИЙ_ЭЛЕМЕНТ": 32,
-      "ТЕХНОЛОГИЧЕСКИЙ_ПРОЦЕСС": 125
-    },
-    "edges_by_type": {
-      "ВЛИЯЕТ_НА": 54,
-      "УЛУЧШАЕТ": 72,
-      "УХУДШАЕТ": 17,
-      "ПРЕВРАЩАЕТСЯ_В": 26,
-      "ИЗМЕРЯЕТСЯ": 21,
-      "ПРИМЕНЯЕТСЯ_В": 35,
-      "ТРЕБУЕТ": 8,
-      "ФОРМИРУЕТ": 47,
-      "СОДЕРЖИТ": 76,
-      "УСКОРЯЕТ": 9,
-      "ТОРМОЗИТ": 8
-    }
+    "total_nodes": 0,
+    "total_edges": 0,
+    "nodes_by_type": {},
+    "edges_by_type": {}
   },
   "quality": {},
   "per_file": []

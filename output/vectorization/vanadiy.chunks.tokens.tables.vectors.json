@@ -1,6 +1,6 @@
 {
   "source_file": "vanadiy.md",
-  "dense_model": "C:\\Users\\User\\Desktop\\projects\\GraphTheory_HW3\\models\\multilingual-e5-small",
+  "dense_model": "G:\\MISIS\\1\\GraphTheory\\HW3\\GraphTheory_HW3\\models\\multilingual-e5-small",
   "table_vector_source": "table_dense",
   "dense_vector_dim": 384,
   "tables": [

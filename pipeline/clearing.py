@@ -25,6 +25,7 @@ import logging
 
 LOGGER = logging.getLogger(__name__)
 
+
 @dataclass(frozen=True)
 class CleaningConfig:
     encoding: str = "utf-8"
@@ -69,6 +70,9 @@ class CleaningConfig:
     output_suffix: str = ""
 
     # --- Эталон и качественные метрики ---
+    # ВНИМАНИЕ: precision/recall/f1 в этом пайплайне считаются ТОЛЬКО через
+    # BERTScore. Если enable_bertscore=False, эти метрики будут None.
+    # Токен-базированные значения доступны как token_precision/token_recall/token_f1.
     gold_dir: str = ""
     enable_bertscore: bool = False
     bertscore_model_path: str = ""
@@ -187,6 +191,11 @@ def _precision_recall_f1(
     gold: Counter,
     pred: Counter,
 ) -> Tuple[float, float, float]:
+    """Токен-базированные P/R/F1 (multiset overlap).
+
+    Эти значения сохраняются как token_precision / token_recall / token_f1.
+    Основные precision/recall/f1 в отчёте берутся из BERTScore.
+    """
     inter = _multiset_overlap(gold, pred)
     total_gold = sum(gold.values())
     total_pred = sum(pred.values())
@@ -266,6 +275,8 @@ class ClearingStage(BaseStage):
             "token_inter": 0.0,
             "gold_tokens": 0.0,
             "pred_tokens": 0.0,
+            "bert_p_sum": 0.0,
+            "bert_r_sum": 0.0,
             "bert_f_sum": 0.0,
             "bert_n": 0.0,
             "numbers_base": 0.0,
@@ -522,6 +533,13 @@ class ClearingStage(BaseStage):
         victims: Set[str],
         file_metrics: Dict[str, Any],
     ) -> None:
+        """Считает метрики против эталона.
+
+        precision / recall / f1  → BERTScore (P/R/F1 по BERTScore, mean).
+        token_precision / token_recall / token_f1 → multiset-токены (для диагностики).
+        cer / wer → редакционные расстояния.
+        bert_score → алиас f1 (backward-совместимость).
+        """
         cfg: CleaningConfig = self.config
         acc = self._acc
 
@@ -587,17 +605,36 @@ class ClearingStage(BaseStage):
             bert_refs.append(gold_c)
             bert_cands.append(pred_c)
 
-        precision, recall, f1 = _precision_recall_f1(gold_tokens, pred_tokens)
-        bert_f = self._bertscore_f(refs=bert_refs, cands=bert_cands)
+        # --- Токен-базированные значения (диагностика) ---
+        token_precision, token_recall, token_f1 = _precision_recall_f1(
+            gold_tokens, pred_tokens
+        )
+
+        # --- BERTScore ---
+        bert_prf = self._bertscore_prf(refs=bert_refs, cands=bert_cands)
+
+        if bert_prf is not None:
+            bert_p, bert_r, bert_f = bert_prf
+            file_metrics["precision"] = round(bert_p, 4)
+            file_metrics["recall"] = round(bert_r, 4)
+            file_metrics["f1"] = round(bert_f, 4)
+            file_metrics["bert_score"] = round(bert_f, 4)
+        else:
+            # BERTScore выключен или упал — основные P/R/F1 не определены.
+            file_metrics["precision"] = None
+            file_metrics["recall"] = None
+            file_metrics["f1"] = None
+            file_metrics["bert_score"] = None
+
+        file_metrics["token_precision"] = round(token_precision, 4)
+        file_metrics["token_recall"] = round(token_recall, 4)
+        file_metrics["token_f1"] = round(token_f1, 4)
 
         file_metrics["cer"] = round(char_dist / gold_chars, 4) if gold_chars else None
         file_metrics["wer"] = round(word_dist / gold_words, 4) if gold_words else None
-        file_metrics["precision"] = round(precision, 4)
-        file_metrics["recall"] = round(recall, 4)
-        file_metrics["f1"] = round(f1, 4)
-        file_metrics["bert_score"] = round(bert_f, 4) if bert_f is not None else None
         file_metrics["gold_samples"] = len(pairs)
 
+        # --- Агрегаторы ---
         acc["char_dist"] += char_dist
         acc["gold_chars"] += gold_chars
         acc["word_dist"] += word_dist
@@ -606,11 +643,21 @@ class ClearingStage(BaseStage):
         acc["gold_tokens"] += sum(gold_tokens.values())
         acc["pred_tokens"] += sum(pred_tokens.values())
 
-        if bert_f is not None:
-            acc["bert_f_sum"] += bert_f
+        if bert_prf is not None:
+            acc["bert_p_sum"] += bert_prf[0]
+            acc["bert_r_sum"] += bert_prf[1]
+            acc["bert_f_sum"] += bert_prf[2]
             acc["bert_n"] += 1
 
-    def _bertscore_f(self, refs: List[str], cands: List[str]) -> Optional[float]:
+    def _bertscore_prf(
+        self, refs: List[str], cands: List[str]
+    ) -> Optional[Tuple[float, float, float]]:
+        """BERTScore (P, R, F1) на уровне документа.
+
+        Возвращает средние по предложениям P / R / F1 (как в оригинальной
+        статье BERTScore при оценке на уровне суммаризации). None, если
+        BERTScore выключен или scorer недоступен.
+        """
         cfg: CleaningConfig = self.config
 
         if not cfg.enable_bertscore:
@@ -637,12 +684,17 @@ class ClearingStage(BaseStage):
             if not refs_s or len(refs_s) != len(cands_s):
                 refs_s, cands_s = refs, cands
 
-            _, _, f_score = scorer.score(
+            p_score, r_score, f_score = scorer.score(
                 cands_s,
                 refs_s,
                 batch_size=cfg.bertscore_batch_size,
             )
-            return float(f_score.mean())
+            
+            return (
+                float(p_score.mean()),
+                float(r_score.mean()),
+                float(f_score.mean()),
+            )
         except Exception as exc:
             LOGGER.warning("BERTScore computation failed: %s", exc)
             return None
@@ -687,7 +739,7 @@ class ClearingStage(BaseStage):
             )
             ClearingStage._bertscore_failed = True
             return None
-        
+
         tokenizer = (
             getattr(scorer, "tokenizer", None)
             or getattr(scorer, "_tokenizer", None)
@@ -841,7 +893,7 @@ class ClearingStage(BaseStage):
         return "\n".join(kept)
 
     # ------------------------------------------------------------------
-    # Остальные приватные методы (без изменений логики)
+    # Остальные приватные методы
     # ------------------------------------------------------------------
 
     def _normalize_newlines(
@@ -1440,30 +1492,58 @@ class ClearingStage(BaseStage):
     # ------------------------------------------------------------------
 
     def finalize_metrics(self, metrics: MetricsCollector) -> None:
+        """Финализация агрегированных метрик.
+
+        Основные precision / recall / f1 / bert_score определены ТОЛЬКО через
+        BERTScore. Если BERTScore не был активен ни для одного файла, они
+        остаются None. Токен-базированные значения доступны отдельно как
+        token_precision / token_recall / token_f1.
+        """
         acc = self._acc
 
         def ratio(num: float, den: float) -> Optional[float]:
             return round(num / den, 4) if den else None
 
+        # --- Редакционные расстояния (без изменений) ---
         metrics.set_quality("cer", ratio(acc["char_dist"], acc["gold_chars"]))
         metrics.set_quality("wer", ratio(acc["word_dist"], acc["gold_words"]))
 
-        precision = ratio(acc["token_inter"], acc["pred_tokens"])
-        recall = ratio(acc["token_inter"], acc["gold_tokens"])
+        # --- BERTScore-базированные P/R/F1 ---
+        bert_n = acc["bert_n"]
+        if bert_n:
+            bert_p = ratio(acc["bert_p_sum"], bert_n)
+            bert_r = ratio(acc["bert_r_sum"], bert_n)
+            bert_f = ratio(acc["bert_f_sum"], bert_n)
+        else:
+            bert_p = bert_r = bert_f = None
 
-        metrics.set_quality("precision", precision)
-        metrics.set_quality("recall", recall)
+        metrics.set_quality("precision", bert_p)
+        metrics.set_quality("recall", bert_r)
+        metrics.set_quality("f1", bert_f)
+        # bert_score — алиас f1 для совместимости со старыми отчётами
+        metrics.set_quality("bert_score", bert_f)
 
-        if precision is not None and recall is not None and (precision + recall) > 0:
+        # --- Токен-базированные значения (диагностика) ---
+        token_precision = ratio(acc["token_inter"], acc["pred_tokens"])
+        token_recall = ratio(acc["token_inter"], acc["gold_tokens"])
+
+        metrics.set_quality("token_precision", token_precision)
+        metrics.set_quality("token_recall", token_recall)
+
+        if token_precision is not None and token_recall is not None \
+                and (token_precision + token_recall) > 0:
             metrics.set_quality(
-                "f1",
-                round(2 * precision * recall / (precision + recall), 4),
+                "token_f1",
+                round(
+                    2 * token_precision * token_recall
+                    / (token_precision + token_recall),
+                    4,
+                ),
             )
         else:
-            metrics.set_quality("f1", None)
+            metrics.set_quality("token_f1", None)
 
-        metrics.set_quality("bert_score", ratio(acc["bert_f_sum"], acc["bert_n"]))
-
+        # --- Сохранность контента (без эталона) ---
         metrics.set_quality(
             "numbers_saved",
             ratio(acc["numbers_kept"], acc["numbers_base"]),
@@ -1484,19 +1564,27 @@ class ClearingStage(BaseStage):
         metrics.set_quality("llm_as_judge", None)
 
         metrics.set_gauge("gold_files", int(acc["gold_files"]))
+        metrics.set_gauge("bertscore_files", int(acc["bert_n"]))
 
         metrics.meta["quality_note"] = (
-            "cer/wer/precision/recall/f1/bert_score требуют gold-файлов "
-            "в gold_dir; без них они равны null. "
+            "precision/recall/f1/bert_score считаются ТОЛЬКО через BERTScore "
+            "(P/R/F1, среднее по предложениям). Если BERTScore выключен "
+            "(enable_bertscore=False) или недоступен, эти метрики равны null. "
+            "Токен-базированные аналоги доступны как "
+            "token_precision / token_recall / token_f1. "
+            "cer/wer считаются редакционными расстояниями. "
             "numbers/units/formulas/tables_saved считаются без эталона."
         )
         metrics.meta["expected_quality_metrics"] = [
             "cer",
             "wer",
-            "precision",
-            "recall",
-            "f1",
-            "bert_score",
+            "precision",         # BERTScore
+            "recall",            # BERTScore
+            "f1",                # BERTScore
+            "bert_score",        # == f1 (alias)
+            "token_precision",   # multiset-токены
+            "token_recall",      # multiset-токены
+            "token_f1",          # multiset-токены
             "llm_as_judge",
             "numbers_saved",
             "units_saved",
@@ -1509,7 +1597,7 @@ class ClearingStage(BaseStage):
             "BeautifulSoup",
             "nltk",
             "jiwer (опционально)",
-            "bert-score (опционально)",
+            "bert-score (обязательно для precision/recall/f1)",
         ]
         metrics.meta["note"] = (
             "tabula-py и camelot не используются для .md, "

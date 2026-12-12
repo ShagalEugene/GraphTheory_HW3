@@ -7,13 +7,19 @@ import re
 import zlib
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
-from .base import BaseStage, MetricsCollector, StageContext
-from sentence_transformers import SentenceTransformer
 import sympy
+from sentence_transformers import SentenceTransformer
 from sympy.parsing.latex import parse_latex
 
+from .base import BaseStage, MetricsCollector, StageContext
+from .protect import DISPLAY_MATH_RE, INLINE_MATH_RE, NUMUNIT_RE
+
+
+# ---------------------------------------------------------------------------
+# Конфигурация
+# ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
 class VectorizationConfig:
@@ -33,7 +39,7 @@ class VectorizationConfig:
     tables_subdir: str = "tables"
     tables_dir: str = ""
     include_table_tokens_in_chunk_sparse: bool = True
-    table_text_in_chunk_dense: bool = True
+    table_text_in_chunk_dense: bool = False
 
     max_table_chars: int = 4000
 
@@ -49,6 +55,16 @@ class VectorizationConfig:
 
     output_suffix: str = ".vectors"
     tables_output_suffix: str = ".tables.vectors"
+
+    # --- Оценка качества ---
+    gold_dir: str = ""
+    eval_top_k: int = 10
+    dense_query_prefix: str = "query: "
+    beir_dataset_dir: str = ""
+    beir_max_docs: int = 5000
+    enable_mteb: bool = False
+    mteb_task_names: Tuple[str, ...] = ()
+    max_eval_pairs: int = 20000
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -75,6 +91,15 @@ class VectorizationConfig:
         if self.dense_max_seq_length <= 0:
             raise ValueError("dense_max_seq_length must be positive")
 
+        if self.eval_top_k <= 0:
+            raise ValueError("eval_top_k must be positive")
+
+        if self.beir_max_docs <= 0:
+            raise ValueError("beir_max_docs must be positive")
+
+        if self.max_eval_pairs <= 0:
+            raise ValueError("max_eval_pairs must be positive")
+
 
 @dataclass(frozen=True)
 class NormalizedTable:
@@ -89,6 +114,10 @@ class NormalizedTable:
     sparse_tokens: List[str]
     formulas: List[Dict[str, Any]]
 
+
+# ---------------------------------------------------------------------------
+# Регулярные выражения
+# ---------------------------------------------------------------------------
 
 SPECIAL_RE = re.compile(
     r"\[(FORMULA|NUMUNIT|ABBREV|TABLE)\s*_(\d+)\]"
@@ -105,7 +134,7 @@ FORMULA_RE = re.compile(
 )
 
 LATEX_TOKEN_RE = re.compile(
-    r"\\[a-zA-Z]+|[A-Za-z]+|\d+(?:[.,]\d+)?|[{}_^+-=*/()]"
+    r"\\[a-zA-Z]+|[A-Za-z]+|\d+(?:[.,]\d+)?|[{}_^+\-=*/()]"
 )
 
 NUMUNIT_PARSE_RE = re.compile(
@@ -114,6 +143,10 @@ NUMUNIT_PARSE_RE = re.compile(
 
 WHITESPACE_RE = re.compile(r"\s+")
 
+
+# ---------------------------------------------------------------------------
+# Этап
+# ---------------------------------------------------------------------------
 
 class VectorizationStage(BaseStage):
     name = "vectorization"
@@ -125,6 +158,13 @@ class VectorizationStage(BaseStage):
     def __init__(self, config: Optional[VectorizationConfig] = None) -> None:
         super().__init__(config or VectorizationConfig())
         self._output_root: Optional[Path] = None
+        self._eval_jobs: List[Dict[str, Any]] = []
+        self._acc: Dict[str, float] = {
+            "cos_adj_sum": 0.0,
+            "cos_adj_n": 0.0,
+            "cos_pair_sum": 0.0,
+            "cos_pair_n": 0.0,
+        }
 
     def validate(self, ctx: StageContext) -> None:
         super().validate(ctx)
@@ -132,6 +172,10 @@ class VectorizationStage(BaseStage):
 
     def list_input_files(self, ctx: StageContext) -> List[Path]:
         return sorted(ctx.input_dir.glob("*.tokens.json"))
+
+    # ------------------------------------------------------------------
+    # Основной проход
+    # ------------------------------------------------------------------
 
     def process_file(
         self,
@@ -162,7 +206,7 @@ class VectorizationStage(BaseStage):
         sparse_token_docs: List[List[str]] = []
         dense_texts: List[str] = []
 
-        # Unique table texts to vectorize once.
+        # Уникальные тексты таблиц, чтобы векторизовать каждую один раз.
         unique_table_texts: Dict[str, str] = {}
 
         for chunk in chunks:
@@ -276,15 +320,14 @@ class VectorizationStage(BaseStage):
         else:
             file_metrics["dense_model_fallback"] = 1
 
-        # Assign table vectors and remove temporary keys.
+        # Присвоение векторов таблицам и очистка временных ключей.
         for payload in payloads:
             for table_entry in payload["tables"]:
                 vector_key = table_entry.pop("_vector_key", None)
                 table_entry["vector"] = table_vector_map.get(vector_key)
                 table_entry["vector_source"] = table_vector_source
 
-                # Sparse tokens are already included in chunk sparse vector.
-                # Remove them from final artifact to reduce size.
+                # Sparse-токены таблиц уже добавлены в sparse-вектор чанка.
                 table_entry.pop("sparse_tokens", None)
 
         out_chunks: List[Dict[str, Any]] = []
@@ -356,7 +399,7 @@ class VectorizationStage(BaseStage):
             encoding=cfg.encoding,
         )
 
-        # Separate artifact with table vectors.
+        # Отдельный артефакт с векторами таблиц.
         tables_output_path = (
             output_dir
             / f"{input_path.stem}{cfg.tables_output_suffix}.json"
@@ -382,6 +425,55 @@ class VectorizationStage(BaseStage):
             encoding=cfg.encoding,
         )
 
+        # ------------------------------------------------------------------
+        # Качественные метрики файла
+        # ------------------------------------------------------------------
+
+        # Косинусная когерентность (без эталона).
+        adj_sum, adj_n, pair_sum, pair_n = self._cosine_stats(
+            [p.get("dense_vector") for p in payloads]
+        )
+        acc = self._acc
+        acc["cos_adj_sum"] += adj_sum
+        acc["cos_adj_n"] += adj_n
+        acc["cos_pair_sum"] += pair_sum
+        acc["cos_pair_n"] += pair_n
+        file_metrics["cosine_adjacent_mean"] = (
+            round(adj_sum / adj_n, 4) if adj_n else None
+        )
+
+        # Retrieval-оценка по gold-запросам файла.
+        queries_gold = self._load_queries_gold(source_name)
+        if queries_gold:
+            job: Dict[str, Any] = {
+                "source": source_name,
+                "queries": queries_gold,
+                "chunks": [
+                    {
+                        "id": p["chunk_id"],
+                        "dense": p.get("dense_vector"),
+                        "sparse": p.get("sparse_vector"),
+                        "tables": {
+                            entry.get("normalization_table_index")
+                            for entry in p.get("tables", [])
+                            if entry.get("normalization_table_index") is not None
+                        },
+                    }
+                    for p in payloads
+                ],
+                "vocab": sparse_vocab,
+                "sums": None,
+            }
+            job["sums"] = self._evaluate_retrieval(job)
+            self._eval_jobs.append(job)
+
+            part = job["sums"]
+            if part["n"]:
+                file_metrics["gold_queries"] = int(part["n"])
+                file_metrics["hit_rate_at_10"] = round(part["hit"] / part["n"], 4)
+                file_metrics["mrr"] = round(part["rr"] / part["n"], 4)
+                file_metrics["ndcg_at_10"] = round(part["ndcg"] / part["n"], 4)
+
         for key, value in file_metrics.items():
             if isinstance(value, int):
                 metrics.inc(key, value)
@@ -391,7 +483,7 @@ class VectorizationStage(BaseStage):
         return output_path
 
     # ------------------------------------------------------------------
-    # Normalized tables loading
+    # Загрузка нормализованных таблиц
     # ------------------------------------------------------------------
 
     def _load_normalized_tables(
@@ -569,7 +661,7 @@ class VectorizationStage(BaseStage):
         )
 
     # ------------------------------------------------------------------
-    # Table matching and preparation
+    # Сопоставление и подготовка таблиц
     # ------------------------------------------------------------------
 
     def _prepare_table_entry(
@@ -644,22 +736,24 @@ class VectorizationStage(BaseStage):
         raw_table_entry: Dict[str, Any],
         normalized_tables: List[NormalizedTable],
     ) -> Tuple[Optional[NormalizedTable], float]:
-        """
-        Сопоставляет таблицу из токенизации с нормализованной таблицей по global_index.
-        """
+        """Сопоставляет таблицу из токенизации с нормализованной таблицей."""
         if not normalized_tables:
             return None, 0.0
-        
+
         if isinstance(raw_table_entry, dict) and "global_index" in raw_table_entry:
             global_index = raw_table_entry["global_index"]
-            
+
             for table in normalized_tables:
                 if table.table_index == global_index:
                     return table, 1.0
-            
+
             return None, 0.0
-        
-        raw_table = raw_table_entry if isinstance(raw_table_entry, str) else str(raw_table_entry)
+
+        raw_table = (
+            raw_table_entry
+            if isinstance(raw_table_entry, str)
+            else str(raw_table_entry)
+        )
 
         best_table: Optional[NormalizedTable] = None
         best_score = 0.0
@@ -681,7 +775,7 @@ class VectorizationStage(BaseStage):
         return None, best_score
 
     # ------------------------------------------------------------------
-    # Table text / tokens / formulas
+    # Тексты / токены / формулы таблиц
     # ------------------------------------------------------------------
 
     def _rows_to_markdown(
@@ -710,15 +804,10 @@ class VectorizationStage(BaseStage):
     ) -> str:
         normalized_header = [self._normalize_cell(cell) for cell in header]
 
-        normalized_rows: List[List[str]] = []
-
-        for row in rows:
-            normalized_rows.append(
-                [
-                    self._normalize_cell(row.get(name, ""))
-                    for name in header
-                ]
-            )
+        normalized_rows: List[List[str]] = [
+            [self._normalize_cell(row.get(name, "")) for name in header]
+            for row in rows
+        ]
 
         lines = ["|".join(normalized_header)]
 
@@ -737,9 +826,7 @@ class VectorizationStage(BaseStage):
         columns: List[Dict[str, Any]],
         rows: List[Dict[str, Any]],
     ) -> str:
-        parts: List[str] = []
-
-        parts.append(f"Таблица {table_index}.")
+        parts: List[str] = [f"Таблица {table_index}."]
 
         col_by_name = {
             str(col.get("name", "")): col
@@ -764,12 +851,7 @@ class VectorizationStage(BaseStage):
             parts.append("Колонки: " + "; ".join(column_descriptions))
 
         for row_idx, row in enumerate(rows, start=1):
-            row_parts: List[str] = []
-
-            for name in header:
-                value = row.get(name, "")
-                row_parts.append(f"{name}: {value}")
-
+            row_parts = [f"{name}: {row.get(name, '')}" for name in header]
             parts.append(f"Строка {row_idx}: " + "; ".join(row_parts))
 
         text = "\n".join(parts)
@@ -799,8 +881,7 @@ class VectorizationStage(BaseStage):
 
         for row in rows:
             for name in header:
-                value = row.get(name, "")
-                tokens.extend(self._text_tokens(str(value)))
+                tokens.extend(self._text_tokens(str(row.get(name, ""))))
 
         return tokens
 
@@ -911,7 +992,7 @@ class VectorizationStage(BaseStage):
         return cleaned == ""
 
     # ------------------------------------------------------------------
-    # Special entities restore
+    # Восстановление спец-сущностей в dense-тексте
     # ------------------------------------------------------------------
 
     def _restore_special(
@@ -958,7 +1039,7 @@ class VectorizationStage(BaseStage):
         ]
 
     # ------------------------------------------------------------------
-    # Formulas / numunits
+    # Формулы и числа с единицами
     # ------------------------------------------------------------------
 
     def _vectorize_formulas(
@@ -1084,7 +1165,7 @@ class VectorizationStage(BaseStage):
         return result
 
     # ------------------------------------------------------------------
-    # Sparse vectors
+    # Разреженные векторы
     # ------------------------------------------------------------------
 
     def _build_sparse_vectors(
@@ -1153,7 +1234,7 @@ class VectorizationStage(BaseStage):
         return vocab, vectors
 
     # ------------------------------------------------------------------
-    # Dense vectors / fallback
+    # Плотные векторы и fallback
     # ------------------------------------------------------------------
 
     def _encode_or_hash_texts(
@@ -1161,6 +1242,7 @@ class VectorizationStage(BaseStage):
         texts: List[str],
         file_metrics: Dict[str, Any],
         kind: str,
+        prefix: Optional[str] = None,
     ) -> Tuple[List[List[float]], str]:
         if not texts:
             return [], "none"
@@ -1169,6 +1251,7 @@ class VectorizationStage(BaseStage):
             texts=texts,
             file_metrics=file_metrics,
             kind=kind,
+            prefix=prefix,
         )
 
         if (
@@ -1195,6 +1278,7 @@ class VectorizationStage(BaseStage):
         texts: List[str],
         file_metrics: Dict[str, Any],
         kind: str,
+        prefix: Optional[str] = None,
     ) -> List[Optional[List[float]]]:
         if not texts:
             return []
@@ -1211,7 +1295,9 @@ class VectorizationStage(BaseStage):
 
         try:
             batch_size = self.config.dense_batch_size
-            prefix = self.config.dense_passage_prefix or ""
+
+            if prefix is None:
+                prefix = self.config.dense_passage_prefix or ""
 
             for start in range(0, len(texts), batch_size):
                 batch = texts[start : start + batch_size]
@@ -1369,43 +1455,421 @@ class VectorizationStage(BaseStage):
         return text[:max_chars] + " ..."
 
     # ------------------------------------------------------------------
-    # Metrics
+    # Retrieval-оценка по gold-запросам
+    # ------------------------------------------------------------------
+
+    def _load_queries_gold(self, source_name: str) -> List[Dict[str, Any]]:
+        cfg: VectorizationConfig = self.config
+
+        if not cfg.gold_dir:
+            return []
+
+        gold_dir = Path(cfg.gold_dir).expanduser()
+        if not gold_dir.is_absolute():
+            gold_dir = Path.cwd() / gold_dir
+
+        path = gold_dir / f"{Path(source_name).stem}.queries.json"
+        if not path.exists():
+            return []
+
+        try:
+            data = json.loads(path.read_text(encoding=cfg.encoding))
+        except Exception:
+            return []
+
+        queries = data.get("queries", []) if isinstance(data, dict) else data
+        return [
+            q for q in queries
+            if isinstance(q, dict) and str(q.get("text", "")).strip()
+        ]
+
+    @staticmethod
+    def _cosine(a: Optional[List[float]], b: Optional[List[float]]) -> float:
+        if not a or not b or len(a) != len(b):
+            return 0.0
+        dot = sum(x * y for x, y in zip(a, b))
+        na = math.sqrt(sum(x * x for x in a)) or 1.0
+        nb = math.sqrt(sum(x * x for x in b)) or 1.0
+        return dot / (na * nb)
+
+    def _sparse_query_vector(
+        self,
+        text: str,
+        vocab: Dict[str, int],
+    ) -> Dict[int, float]:
+        tf: Dict[int, int] = {}
+        for token in self._text_tokens(text):
+            tid = vocab.get(token)
+            if tid is None:
+                continue
+            tf[tid] = tf.get(tid, 0) + 1
+        if not tf:
+            return {}
+        norm = math.sqrt(sum(c * c for c in tf.values())) or 1.0
+        return {tid: count / norm for tid, count in tf.items()}
+
+    @staticmethod
+    def _sparse_cosine(a: Dict[int, float], b: Dict[int, float]) -> float:
+        if not a or not b:
+            return 0.0
+        if len(a) > len(b):
+            a, b = b, a
+        return sum(w * b.get(tid, 0.0) for tid, w in a.items())
+
+    def _resolve_relevant(
+        self,
+        query: Dict[str, Any],
+        chunks: List[Dict[str, Any]],
+    ) -> Set[str]:
+        relevant = {str(x) for x in query.get("relevant_chunk_ids", [])}
+        table_indexes = {
+            int(x) for x in query.get("relevant_table_indexes", [])
+        }
+        if table_indexes:
+            for chunk in chunks:
+                if chunk["tables"] & table_indexes:
+                    relevant.add(chunk["id"])
+        return relevant
+
+    def _evaluate_retrieval(self, job: Dict[str, Any]) -> Dict[str, float]:
+        cfg: VectorizationConfig = self.config
+        chunks = job["chunks"]
+        vocab = job["vocab"]
+        top_k = cfg.eval_top_k
+
+        sums = {
+            "hit": 0.0, "rr": 0.0, "ndcg": 0.0, "n": 0.0,
+            "hit_sparse": 0.0, "hit_hybrid": 0.0,
+        }
+
+        query_texts = [str(q["text"]) for q in job["queries"]]
+        if not query_texts or not chunks:
+            return sums
+
+        q_dense, _ = self._encode_or_hash_texts(
+            texts=query_texts,
+            file_metrics={},
+            kind="query",
+            prefix=cfg.dense_query_prefix,
+        )
+        q_sparse = [self._sparse_query_vector(t, vocab) for t in query_texts]
+
+        for query, qd, qs in zip(job["queries"], q_dense, q_sparse):
+            relevant = self._resolve_relevant(query, chunks)
+            if not relevant:
+                continue
+
+            scored = [
+                (
+                    chunk["id"],
+                    self._cosine(qd, chunk["dense"]),
+                    self._sparse_cosine(qs, chunk["sparse"]),
+                )
+                for chunk in chunks
+            ]
+            scored = [(cid, d, s, d + s) for cid, d, s in scored]
+
+            sums["n"] += 1
+
+            for index, key in ((3, None), (2, "hit_sparse"), (1, "hit_hybrid")):
+                order = sorted(scored, key=lambda row: -row[index])
+                top = [row[0] for row in order[:top_k]]
+
+                hit = 1.0 if any(cid in relevant for cid in top) else 0.0
+                if key:
+                    sums[key] += hit
+                    continue
+
+                ranks = [
+                    pos + 1
+                    for pos, cid in enumerate(top)
+                    if cid in relevant
+                ]
+                sums["hit"] += hit
+                sums["rr"] += 1.0 / ranks[0] if ranks else 0.0
+
+                dcg = sum(
+                    1.0 / math.log2(pos + 2)
+                    for pos, cid in enumerate(top)
+                    if cid in relevant
+                )
+                idcg = sum(
+                    1.0 / math.log2(pos + 2)
+                    for pos in range(min(top_k, len(relevant)))
+                )
+                sums["ndcg"] += dcg / idcg if idcg else 0.0
+
+        return sums
+
+    # ------------------------------------------------------------------
+    # Косинусная статистика (без эталона)
+    # ------------------------------------------------------------------
+
+    def _cosine_stats(
+        self,
+        vectors: List[Optional[List[float]]],
+    ) -> Tuple[float, float, float, float]:
+        cfg: VectorizationConfig = self.config
+        vecs = [v for v in vectors if v]
+
+        adj_sum = 0.0
+        adj_n = 0.0
+        for a, b in zip(vecs, vecs[1:]):
+            adj_sum += self._cosine(a, b)
+            adj_n += 1.0
+
+        pair_sum = 0.0
+        pair_n = 0.0
+        m = len(vecs)
+        total = m * (m - 1) // 2
+        stride = max(1, total // max(1, cfg.max_eval_pairs))
+        counter = 0
+        for i in range(m):
+            for j in range(i + 1, m):
+                if counter % stride == 0:
+                    pair_sum += self._cosine(vecs[i], vecs[j])
+                    pair_n += 1.0
+                counter += 1
+
+        return adj_sum, adj_n, pair_sum, pair_n
+
+    # ------------------------------------------------------------------
+    # Внешние бенчмарки (опционально)
+    # ------------------------------------------------------------------
+
+    def _evaluate_beir(self) -> Optional[float]:
+        cfg: VectorizationConfig = self.config
+
+        if not cfg.beir_dataset_dir:
+            return None
+
+        base = Path(cfg.beir_dataset_dir).expanduser()
+        corpus_path = base / "corpus.jsonl"
+        queries_path = base / "queries.jsonl"
+        qrels_path = base / "qrels" / "test.tsv"
+
+        if not all(p.exists() for p in (corpus_path, queries_path, qrels_path)):
+            return None
+
+        corpus_ids: List[str] = []
+        corpus_texts: List[str] = []
+
+        with corpus_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                if len(corpus_ids) >= cfg.beir_max_docs:
+                    break
+                row = json.loads(line)
+                corpus_ids.append(str(row["_id"]))
+                corpus_texts.append(
+                    f"{row.get('title', '')} {row.get('text', '')}".strip()
+                )
+
+        queries: Dict[str, str] = {}
+        with queries_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                row = json.loads(line)
+                queries[str(row["_id"])] = str(row.get("text", ""))
+
+        qrels: Dict[str, Dict[str, float]] = {}
+        with qrels_path.open(encoding="utf-8") as fh:
+            header = True
+            for line in fh:
+                if header:
+                    header = False
+                    continue
+                parts = line.strip().split("\t")
+                if len(parts) < 3:
+                    continue
+                qid, cid, score = parts[0], parts[1], float(parts[2])
+                if score > 0:
+                    qrels.setdefault(qid, {})[cid] = score
+
+        if not qrels or not corpus_ids:
+            return None
+
+        doc_vectors, _ = self._encode_or_hash_texts(
+            texts=corpus_texts, file_metrics={}, kind="beir_doc"
+        )
+        qids = [qid for qid in qrels if qid in queries]
+        query_vectors, _ = self._encode_or_hash_texts(
+            texts=[queries[qid] for qid in qids],
+            file_metrics={},
+            kind="beir_query",
+            prefix=cfg.dense_query_prefix,
+        )
+
+        ndcgs: List[float] = []
+        top_k = cfg.eval_top_k
+
+        for qid, qv in zip(qids, query_vectors):
+            order = sorted(
+                range(len(corpus_ids)),
+                key=lambda idx: -self._cosine(qv, doc_vectors[idx]),
+            )
+            top = [corpus_ids[idx] for idx in order[:top_k]]
+            rel = qrels[qid]
+
+            dcg = sum(
+                (2 ** rel.get(cid, 0.0) - 1.0) / math.log2(pos + 2)
+                for pos, cid in enumerate(top)
+            )
+            ideal = sorted(rel.values(), reverse=True)[:top_k]
+            idcg = sum(
+                (2 ** score - 1.0) / math.log2(pos + 2)
+                for pos, score in enumerate(ideal)
+            )
+            ndcgs.append(dcg / idcg if idcg else 0.0)
+
+        return round(sum(ndcgs) / len(ndcgs), 4) if ndcgs else None
+
+    def _evaluate_mteb(self) -> Dict[str, Optional[float]]:
+        cfg: VectorizationConfig = self.config
+
+        if not cfg.enable_mteb or not cfg.mteb_task_names:
+            return {"mteb": None, "ru_mteb": None}
+
+        model = self._get_dense_model()
+        if model is None:
+            return {"mteb": None, "ru_mteb": None}
+
+        try:
+            import mteb
+        except Exception:
+            return {"mteb": None, "ru_mteb": None}
+
+        try:
+            try:
+                tasks = mteb.get_tasks(tasks=list(cfg.mteb_task_names))
+            except Exception:
+                tasks = list(cfg.mteb_task_names)
+            evaluation = mteb.MTEB(tasks=tasks)
+            results = evaluation.run(model, output_folder=None, verbosity=0)
+        except Exception:
+            return {"mteb": None, "ru_mteb": None}
+
+        en_scores: List[float] = []
+        ru_scores: List[float] = []
+
+        for result in results:
+            try:
+                score = result.get_score(split="test")
+            except Exception:
+                continue
+
+            name = getattr(result, "task_name", "") or ""
+            langs: Set[str] = set()
+            try:
+                langs = set(result.task.metadata.languages or [])
+            except Exception:
+                pass
+
+            if (langs and any(l.startswith("ru") for l in langs)) or name.startswith("Ru"):
+                ru_scores.append(float(score))
+            else:
+                en_scores.append(float(score))
+
+        return {
+            "mteb": round(sum(en_scores) / len(en_scores), 4) if en_scores else None,
+            "ru_mteb": round(sum(ru_scores) / len(ru_scores), 4) if ru_scores else None,
+        }
+
+    # ------------------------------------------------------------------
+    # Метрики
     # ------------------------------------------------------------------
 
     def finalize_metrics(self, metrics: MetricsCollector) -> None:
-        quality_names = [
+        cfg: VectorizationConfig = self.config
+        counters = metrics.counters
+        acc = self._acc
+
+        # --- Retrieval по gold-запросам ---
+        totals = {
+            "hit": 0.0, "rr": 0.0, "ndcg": 0.0, "n": 0.0,
+            "hit_sparse": 0.0, "hit_hybrid": 0.0,
+        }
+        for job in self._eval_jobs:
+            part = job.get("sums") or {}
+            for key in totals:
+                totals[key] += part.get(key, 0.0)
+
+        n = totals["n"]
+
+        metrics.set_quality(
+            "hit_rate_at_10", round(totals["hit"] / n, 4) if n else None
+        )
+        metrics.set_quality(
+            "mrr", round(totals["rr"] / n, 4) if n else None
+        )
+        metrics.set_quality(
+            "ndcg_at_10", round(totals["ndcg"] / n, 4) if n else None
+        )
+        metrics.set_gauge(
+            "retrieval_sparse_hit_rate_at_10",
+            round(totals["hit_sparse"] / n, 4) if n else None,
+        )
+        metrics.set_gauge(
+            "retrieval_hybrid_hit_rate_at_10",
+            round(totals["hit_hybrid"] / n, 4) if n else None,
+        )
+        metrics.set_gauge("gold_queries", int(n))
+
+        # --- Внешние бенчмарки ---
+        metrics.set_quality("beir", self._evaluate_beir())
+        mteb_scores = self._evaluate_mteb()
+        metrics.set_quality("mteb", mteb_scores.get("mteb"))
+        metrics.set_quality("ru_mteb", mteb_scores.get("ru_mteb"))
+
+        # --- Косинусное сходство (без эталона) ---
+        metrics.set_quality(
+            "cosine_similarity",
+            round(acc["cos_adj_sum"] / acc["cos_adj_n"], 4)
+            if acc["cos_adj_n"]
+            else None,
+        )
+        metrics.set_gauge(
+            "cosine_pairwise_mean",
+            round(acc["cos_pair_sum"] / acc["cos_pair_n"], 4)
+            if acc["cos_pair_n"]
+            else None,
+        )
+
+        # --- Покрытие таблиц структурированными записями ---
+        matched = counters.get("tables_matched", 0)
+        unmatched = counters.get("tables_unmatched", 0)
+        metrics.set_quality(
+            "table_structured_coverage",
+            round(matched / (matched + unmatched), 4)
+            if matched + unmatched
+            else None,
+        )
+
+        metrics.meta["expected_quality_metrics"] = [
             "hit_rate_at_10",
             "mrr",
             "ndcg_at_10",
-            "cosine_similarity",
-            "mteb",
             "beir",
+            "mteb",
             "ru_mteb",
+            "cosine_similarity",
             "table_structured_coverage",
         ]
-
-        for name in quality_names:
-            metrics.set_quality(name, None)
-
-        metrics.meta["quality_note"] = (
-            "Качественные метрики векторизации требуют эталонного набора "
-            "запросов и релевантных чанков. Для таблиц отдельно проверяется "
-            "покрытие структурированными таблицами из normalization."
-        )
-
-        metrics.meta["expected_quality_metrics"] = quality_names
-
         metrics.meta["thresholds"] = {
             "hit_rate_at_10": "> 0.9",
             "mrr": "monitor",
             "ndcg_at_10": "monitor",
-            "cosine_similarity": "monitor",
-            "mteb": "monitor",
-            "beir": "monitor",
-            "ru_mteb": "monitor",
-            "table_structured_coverage": "monitor",
+            "cosine_similarity": "0.5-0.95 (соседние чанки); вне диапазона — плохой chunking или модель",
+            "cosine_pairwise_mean": "0.2-0.8; >0.9 = коллапс эмбеддингов, <0.1 = шум",
+            "table_structured_coverage": "1.0",
+            "beir": "monitor (внешний бенчмарк)",
+            "mteb": "monitor (внешний бенчмарк)",
+            "ru_mteb": "monitor (внешний бенчмарк)",
         }
-
+        metrics.meta["quality_note"] = (
+            "hit_rate/mrr/ndcg считаются по gold-запросам "
+            "gold_dir/<stem>.queries.json (in-pipeline ранжирование, без внешнего хранилища); "
+            "beir — локальный датасет в BEIR-формате; mteb/ru_mteb — опциональный хук библиотеки mteb; "
+            "cosine_similarity — бесссылочная когерентность соседних чанков."
+        )
         metrics.meta["libraries"] = [
             "sklearn",
             "sentence-transformers",
@@ -1422,7 +1886,6 @@ class VectorizationStage(BaseStage):
             "Milvus",
             "Elasticsearch",
         ]
-
         metrics.meta["note"] = (
             "cl100k_base используется для разреженного поиска и контроля "
             "длины блоков. Таблицы векторизуются через структурированные "
